@@ -118,5 +118,3 @@ To unlink an external remote from the shade simply click on the trash can icon f
 
 
 
-
-
