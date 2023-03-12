@@ -9,6 +9,7 @@ For each release I will include what changes have been made as well as the binar
 
 ![image](https://user-images.githubusercontent.com/47839015/224569391-b204ff62-e814-4fec-a1f6-5bdfc77d63c0.png)
 
+# Performing the Update
 Next, from the gears menu click on the `Updates` tab.  You will need to first update the firmware then update the application.  Unless otherwise specified always update in this order.  If you update the application first, there may be additional commands required in the firmware that do not exist so the update may fail.  Every attempt is made to make the firmware operate with earlier versions of the application software.
 
 Click the `Update Firmware` button then select the `SomfyController.ino.esp.bin` file using the icon next to the file name field.  Once selected press the `Upload File` button and the screen will change to indicate that it is uploading the new firmware to the device.  Do not turn off your device or disconnect until the upload finishes completely and the ESPSomfy RTS reboots.   The screen will become unavailable for a short period while the device reboots.
