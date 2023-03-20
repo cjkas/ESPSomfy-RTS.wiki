@@ -14,6 +14,8 @@ After you have dowloaded the `SomfyController.onboard.esp32.bin` file from the r
 
 Ignore the Prepare for first use button and choose install.  When the Install your existing ESPHome project dialog appears, click on the choose file button and select the `SomfyController.onboard.esp32.bin` file.  Finally, click the `INSTALL` button and the firmware will load onto your device.
 
+Once the flash process is complete disconnect any jumpers you have installed to get the device to accept firmware and reboot the device.  Then follow the instructions to connect the device to your network in the [Configuring the Software](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Configuring-the-Software) wiki.   
+
 # Using ESP32 Flash Download tool
 The flash download tool is a straight forward way to onboard your new ESPSomfy RTS device but requires downloading the flash download tool to your computer.  Depending on the device you have chosen, you may need to set the device into download mode.  For instance, the WT32-ETH01 requires a jumper between the IO0 and ground before uploading any firmware to it.  So check your documentation and set the board appropriately.  
 
