@@ -64,12 +64,12 @@ If you are going to connect ESPSomfy RTS with wifi.  These devices are plentiful
 | --- | ----------- | ------- |
 | 1 | GND | GND |
 | 2 | VCC | 3v3 |
-| 3 | GDO0 - This is the RX Pin | GPIO 13 |
+| 3 | GDO0 - This is the TX Pin | GPIO 13 |
 | 4 | CSN | GPIO 5 |
 | 5 | SCK | GPIO 18 |
 | 6 | MOSI | GPIO 23 |
 | 7 | MISO | GPIO 19 |
-| 8 | GDO2 - This is the TX pin | GPIO 12 |
+| 8 | GDO2 - This is the RX pin | GPIO 12 |
 
 This is how I mapped mine using the V-SPI interface of the ESP32 and two innocuous pins for RX/TX.  Initially I used the onboard LED pin for RX to see when data was being sent but I think that was causing interference.  If you just want this to work use the pin mapping above.  The other boards are much better labeled so match up the descriptions to the pin header and you will be golden.
 
@@ -86,12 +86,12 @@ This is a wired ethernet model that allows you to connect via a wired ethernet c
 | --- | ----------- | ------- |
 | 1 | GND | GND |
 | 2 | VCC | 3v3 |
-| 3 | GDO0 - This is the RX Pin | GPIO 35 |
+| 3 | GDO0 - This is the TX Pin | GPIO 02 |
 | 4 | CSN | GPIO 12 |
 | 5 | SCK | GPIO 14 |
 | 6 | MOSI | GPIO 15 |
 | 7 | MISO | GPIO 04 |
-| 8 | GDO2 - This is the TX pin | GPIO 02 |
+| 8 | GDO2 - This is the RX pin | GPIO 35 |
 
 GPIO 02 may need to be disconnected during initial firmware load or the firmware load will fail.  After that you can use the OTA upload features for loading firmware onto ESPSomfy RTS from any connected device.
 
@@ -102,12 +102,12 @@ This little board uses power over ethernet so you can run one cable to the devic
 | --- | ----------- | ------- |
 | 1 | GND | GND |
 | 2 | VCC | 3v3 |
-| 3 | GDO0 - This is the RX Pin | GPIO 36 |
+| 3 | GDO0 - This is the TX Pin | GPIO 04 |
 | 4 | CSN | GPIO 13 |
 | 5 | SCK | GPIO 14 |
 | 6 | MOSI | GPIO 15 |
 | 7 | MISO | GPIO 16 |
-| 8 | GDO2 - This is the TX pin | GPIO 04 |
+| 8 | GDO2 - This is the TX pin | GPIO 32 |
 
 ## LilyGO T-Internet POE
 So where do these names come from.  Anyway, this is another PoE card.  You will need the programmer card to load the initial firmware but after that it can sit in a drawer so years from now you pick it up and think... "what is this to?".  You know like that key to something you don't know what it belongs to.  Again there are not many pins available but there are just enough to get the transceiver hooked up.
@@ -130,12 +130,12 @@ This is an interesting little board in that it it seems to have quite a few more
 | --- | ----------- | ------- |
 | 1 | GND | GND |
 | 2 | VCC | 3v3 |
-| 3 | GDO0 - This is the RX Pin | GPIO 39 |
+| 3 | GDO0 - This is the TX Pin | GPIO 33 |
 | 4 | CSN | GPIO 05 |
 | 5 | SCK | GPIO 18 |
 | 6 | MOSI | GPIO 13 |
 | 7 | MISO | GPIO 32 |
-| 8 | GDO2 - This is the TX pin | GPIO 33 |
+| 8 | GDO2 - This is the RX pin | GPIO 39 |
 
 
 
