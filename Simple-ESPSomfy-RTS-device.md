@@ -107,7 +107,7 @@ This little board uses power over ethernet so you can run one cable to the devic
 | 5 | SCK | GPIO 14 |
 | 6 | MOSI | GPIO 15 |
 | 7 | MISO | GPIO 16 |
-| 8 | GDO2 - This is the TX pin | GPIO 32 |
+| 8 | GDO2 - This is the TX pin | GPIO 36 |
 
 ## LilyGO T-Internet POE
 So where do these names come from.  Anyway, this is another PoE card.  You will need the programmer card to load the initial firmware but after that it can sit in a drawer so years from now you pick it up and think... "what is this to?".  You know like that key to something you don't know what it belongs to.  Again there are not many pins available but there are just enough to get the transceiver hooked up.
