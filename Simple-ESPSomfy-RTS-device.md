@@ -77,7 +77,7 @@ If you must change the pin assignments then feel free to do so.  You can assign 
 
 Here is a picture for those of you who need to see it to believe it.
 
-![image](https://user-images.githubusercontent.com/47839015/224561371-a04d4bcd-c161-4743-9945-2c0f0fbd9e91.png)
+![image](https://user-images.githubusercontent.com/47839015/227075173-fcbaae70-a60a-4aa3-93ac-70d8f6d7e6b7.png)
 
 ## WT32-ETH01 Models
 This is a wired ethernet model that allows you to connect via a wired ethernet cable or wifi.  However, there are many fewer pins available to connect the transceiver.  Below are the suggested pins.
