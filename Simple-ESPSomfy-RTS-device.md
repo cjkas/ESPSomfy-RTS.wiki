@@ -165,8 +165,17 @@ This is an interesting little board in that it it seems to have quite a few more
 
 <sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
 
+# 3D Printed Cases
+Some enterprising folks have created really cool cases for your project.  Here are a couple from @011V32.
+* [ESPSomfy-RTS Case - ESP32 Devkit](https://www.thingiverse.com/thing:5989117)
+* [ESPSomfy-RTS Case - LilyGo T-Internet-POE](https://www.thingiverse.com/thing:5979825)
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/437984f7-7ffc-4380-b66f-408090962e58)
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/cd34e002-85e9-45e3-83fb-3e6a1ba5f47a)
+
+
 # More Polished Version
-If you are like me and cannot bear to have something that looks all cobble up when you want to show it off you can create a more polished version using a breadboard, a couple of headers, and some kynar wire soldered to the back of the board.  Below is a picture of the finished project.  I built 3 of these out of all the radios that I bought.
+If you are like me and cannot bear to have something that looks all cobbled up when you want to show it off you can create a more polished version using a breadboard, a couple of headers, and some kynar wire soldered to the back of the board.  Below is a picture of the finished project.  I built 3 of these out of all the radios that I bought.
 
 ![image](https://user-images.githubusercontent.com/47839015/213936340-6877b4d9-280c-4da8-9538-e12287943368.png)
 
