@@ -116,6 +116,10 @@ Once you are satisfied with your settings press the `Add Shade` button.  This wi
 * **Pair Shade** - Allows you to pair the shade with the somfy motor
 * **Link Remote** - Links the channel on your Somfy remote to the shade.  This ensures the position of the shade can be known at all times.  You can link up to 5 channels to each shade.  Beyond that you probably need to simplify your life because you have remotes strewn everywhere.  Honestly you should get checked.
 
+The Invert Commands checkbox is for instances where when you press the up button on the remote and the blind or shade moves down or your awning extends or your drapery closes.  This means that the motor is not configured properly and you ***should*** reverse its direction.  Honestly, up is not down no matter what you do.  Depending on your motor the way, to change it is different so prescriptive instructions in this wiki are not possible.  But here is a link to get you started [Reverse Somfy Motor](https://lmddgtfy.net/?q=reverse%20somfy%20motor).  
+
+Really it is backwards.  This checkbox will however allow you to live in an upside-down mirror and invert the commands while still having it all correct in the ESPSomfy-RTS application.  If I were me and sometimes we are, I would seriously have a conversation with the man in the mirror to make this right.
+
 ## Editing a Shade
 You can edit any shade that you have previously added by navigating to the Somfy tab under the config gears in the upper right.  From the list of added shades simply click on the pencil to bring up the shade editing screen.
 
