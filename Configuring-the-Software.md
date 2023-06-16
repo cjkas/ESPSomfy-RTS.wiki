@@ -100,7 +100,7 @@ There are a number of tilt mechanisms supported by ESPSomfy RTS.  If this is a b
 
 Awnings add support for Sun/Wind sensors that retract the awning whenever the sun goes away or the wind may damage your precious butterfly wing attached to the house.  Selecting Awning as the motor type will add these options to the interface and integrations.  For the sensor to work properly you will need to link it to the motor using the link remote function.  After all this sensor operates as if it were a remote.
 
-![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/d7d645fb-341f-4cce-a041-6b070cd022b1)
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/60d783af-a78b-45be-9511-6ec6eb8cec50)
 
 You must provide up to 20 characters for the name of the shade.  This can include any printable character.
 
@@ -120,6 +120,11 @@ If you have an 80-bit motor you can select the step size.  This is a relative si
 The Invert Commands checkbox is for instances where when you press the up button on the remote and the blind or shade moves down or your awning extends or your drapery closes.  This means that the motor is not configured properly and you ***should*** reverse its direction.  Honestly, up is not down no matter what you do.  Depending on your motor the way, to change it is different so prescriptive instructions in this wiki are not possible.  But here is a link to get you started [Reverse Somfy Motor](https://lmddgtfy.net/?q=reverse%20somfy%20motor).  
 
 Really it is backwards.  This checkbox will however allow you to live in an upside-down mirror and invert the commands while still having it all correct in the ESPSomfy-RTS application.  If I were me and sometimes we are, I would seriously have a conversation with the man in the mirror to make this right.
+
+### Invert Position
+This setting is really for folks that are using integrations other than the Home Assistant integration.  While Home Assistant has the stupidity of expressing a blind, shade, or drapery in percentage of open, the integration fixes this behind the scenes to allow the buttons to operate appropriately.  However, there are several integrations out there that have 100% as being open and 0% as being closed.  
+
+Think about that for a minute.  How utterly stupid is that.  However, if you mired in this stupidity and have no other choice you can check this box to miraculously have ESPSomfy-RTS talk in this gibberish.  Honestly, you should flood the repos for this type of disaster with issues, call the complaint department, and picket outside their business.  Just in case you were wondering what I think about this read this entire section backwards.
 
 ### Next Steps
 Once you are satisfied with your settings press the `Add Shade` button.  This will change the screen to include more button functions.  You can either perform these processes now or come back later to perform these functions once you have added all your shades.
