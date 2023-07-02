@@ -1,0 +1,74 @@
+ESPSomfy RTS implements a free-standing web server on the ESP32.  Pages served by ESPSomfy RTS are built using a mobile first strategy.  The expectation is that for most functions you should be able to use your finger to send commands and adjust data and the screen formatting should adjust to fit the boundaries of your device.  
+
+This web server provides two distinct operating modes Home and Configuration.  The Home mode isolates the configuration from normal operation of your RTS controlled motors.
+
+## Home Mode
+When first loading the ESPSomfy RTS user interface in your browser, the Home page is displayed.  From here all configured motors can be operated and the configuration pages are obscured.  Each of the items you have configured will appear in this listing with the groups appearing at the top of the list and the individual motorized devices appearing under the last group.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/721fab20-3765-40eb-b516-600fde06b009)
+
+Each configured entity is separated by a dotted line with the name and position icons on the left and the button controls on the right.  
+
+### Individual Motor Controls
+The control display differs for each type of individual motor control.  For instance, the blind below with an integrated tilt mechanism is shown below.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/5db83a36-394c-4bcd-97e1-5858211f45af)
+
+#### 1 - Position indicator
+The position indicator shows the current lift position of a blind while the numeric percentage shows the current tilt position of the slats.  To set the position of these items to a particular slider tap or click the position indicator icon and a positioner interface will appear with sliders to set each positional option on the motor.
+
+#### 2 - Assigned Name
+The name you provide (Up to 20 characters) for the motor will appear here.
+
+#### 3 - Current My Position
+The my position is the saved position of the motor.  When the motor is at rest pressing the my position will move this blind to 37% of closed and set the slats to 20% of closed.
+
+#### 4 - Control Buttons
+The control buttons mirror the most common 3 buttons on RTS remotes.  Awnings also provide a sun sensor control for enabling and disabling the sun function.
+
+### Positioner Interface
+The positioner interface provides the ability to set a target position for each positional option for the motor.  This interface is only available for individual motors as its definition is ambiguous for members of a group.  After clicking on the position icon the positioner interface will be displayed obscuring the controls for the motor which the position is being set.  If the motor(s) are currently in motion the sliders will be preset to the current target position.
+
+To dismiss the interface either click/tap outside of its boundary or select a position with any slider.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/9be7ae74-3113-41c1-b5a9-161cd1ec4276)
+
+#### 1 - Assigned Name
+The name of the current motor for which the position is to be set.
+
+#### 2 - Target Lift Position
+The current/new target lift position for the motor.  Grab the circular thumb and slide left or right to set a new target position.
+
+#### 3 - Target Tilt Position
+The current/new target tilt position for the motor if the configured device has tilt capabilities.  If there is no tilt abilities for the device then this slider will not be included.
+
+### Favorite My Position Setter
+This setter provides the ability to configure the my position for the motor.  RTS motors have exactly one favorite position that is stored on the motor.  This position is activated by short pressing the my/stop button while the motor is at rest.
+
+To set/unset the current my position press and hold the my button.  While pressing this button it will nervously flicker.  When the my position setter appears simply release the button.  From this interface you can set a new my position or clear the existing one.  When the interface first opens it will display the current position of the motor.
+
+Only one favorite can be set at any given time and when the my position sliders are at the current my position the my favorite will be cleared.  If the sliders are not set to the current position a new favorite will be stored in the motor.  The text of the button will change to indicate which option is being performed.  For instance, below this blind has the favorite set to 37% lift and 20% tilt.  When both sliders are in the current position the my position is cleared and if either slider is in another position this new position will be set.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/bc434cf8-0456-4619-b3b8-44744e566bbd)
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/1b644926-366b-45a5-96af-99072b9837e8)
+
+The user interface for setting a my position is designed to give you all the information required to successfully and reliably set a my position.  Like the positioner interface this will appear obscuring the current controls for the target motor.  However it can only be dismissed by pressing the command button or the cancel button.  Clicking elsewhere or setting a slider will not dismiss the interface.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/03cdd1a3-7e76-40b0-922e-7027aa4da289)
+
+#### 1 - Assigned Name
+The name that was assigned to the motor.
+
+#### 2 - Target Lift Favorite Position
+The target lift position for the my favorite.
+
+#### 3 - Target Tilt Favorite Position
+If the motor is equipped with a tilt position you can set the target with this slider.  If the motor is not equipped with a tilt position this slider will not appear.
+
+#### 4 - Command Button
+This button will either set or clear the my favorite position.  If the slider(s) match the current lift and target position this button will appear red in color and the text will change to Clear My Position.
+
+#### 5 - Current Favorite
+This display shows the current favorite set on the motor for lift and tilt (if so equipped).  Clicking on the numeric percentages will move the sliders to the selected position.
+
+***TIP:*** If you previously had a my favorite set and ESPSomfy RTS was not installed when this favorite was set, you must choose a new favorite position that is different from the one stored on the motor.  After that ESPSomfy RTS will be aware of the motor settings and be able to clear/set my favorites using the setter.
