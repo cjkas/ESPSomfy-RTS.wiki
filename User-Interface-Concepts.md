@@ -79,6 +79,8 @@ Configuration mode provides all the installer options for the ESPSomfy RTS devic
 ## Screen Layout
 The screen layout is defined below.
 
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/7e93bad0-4b44-4210-b1b6-346c9a6ed4a4)
+
 ### 1 - Network Status
 The current status of the network.  The information displayed here will change depending on whether the device is connected using WiFi or hardwired ethernet.
 
@@ -171,6 +173,61 @@ In this tab you can identify the MQTT broker for your configuration.  ESPSomfy R
 In this section you can configure the individual shade motors and groups.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/ec51d7a1-395e-44b4-bed8-f9d95703d223)
+
+### Shades Tab
+On this tab all configured awnings, roller shades, blinds, draperies, and shutters will appear in a list.  As you add more motors to your configuration this list will add one line for each configured shade motor.  To edit an existing one, click the pencil icon to the left of the name you assigned to it.  To delete one click the trash can icon to the right of its address.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/e9178335-6d3b-4263-a3df-2cb2a0487e7d)
+
+### Shade Editor Interface
+When you click either the Add Shade button or the pencil icon next to an existing shade, the screen will change to allow you to supply the attributes for the motor.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/d4cc6a12-71f1-42f7-b955-74505f9c453f)
+
+#### 1 - Protocol
+The protocol determines how ESPSomfy RTS talks to your motor.  If the frequency is the same for all the motors you can mix and match the spoken protocols for the motor.  The available options include
+* RTS - Standard protocol for Somfy branded motors.
+* RTW - This protocol has shown up in Europe under ASA Motors brand.
+* RTV - Protocol variant where the motors are stamped to operate at 433.92Mhz.
+
+#### 2 - Bit Length
+Somfy RTS remotes with step wheels often use an 80-bit protocol for the step wheel.  If you select this option, a step wheel timing option will also become available.  The timing for the steps are determined by the movement over the up or down timing.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/db124517-0c74-494b-a5f0-97b03554e1b0)
+
+#### 3 - Type
+The type of motor determines the options that are configurable on the motor.  For instance, blinds often have tilt capabilities and awnings add the ability for Sun/Wind sensors.  The icons in ESPSomfy RTS will change to indicate their type.
+* Roller Shade - Flat fabric cover which moves up and down by rolling the fabric on a roller that spans the width of the cover opening.
+* Shutter - Shutters are a different type of roller consisting of interlocking solid panels.  Often this type of cover is used for security where the left and right sides of the cover are secured.
+* Blind - Adds tilt timing and mechanism functions to a standard roller shade.
+* Drapery - Where the motor is mounted on the left or right to draw a curtain.
+* Awning - Horizontal movement mechanism.  Adds Sun/Wind sensor functions.
+
+#### 4 - Remote Address
+A unique identifier for the reference of the motor in ESPSomfy RTS.  All remote addresses within the area of the shades must be unique and should not change after it has been paired with the motor.  If you want to change this value after it has been paired you should first un-pair it, change it, then pair it again.  ESPSomfy RTS will generate a unique address for all motors that is unique no matter how many ESPSomfy RTS devices you have built.
+
+#### 5 - Name
+Up to 20 character name for your motor.
+
+#### 6 - Up/Down Timings
+Represents how long it takes for full travel of the cover for up and down operations in milliseconds.  10 seconds = 10000 milliseconds.  The maximum value equates to around 54 days if you have turtles turning your motor.
+
+#### 7 - Invert Commands
+If the up button on your remote closes your shade, blind, awning, or shutter, click this box to continue to this silliness.  Or you can perform the recommended procedure from your motor manual to change the direction of the motor.
+
+#### 8 - Invert Position
+This will change the ESPSomfy RTS display to represent the positions in percentage of open instead of percentage of closed.  It's weird to me but if you can't wrap your head around percentage of closed, check this box, I'll only judge you a little bit.  I'll bet your nose runs and your feet smell instead of the more logical feet running and nose smelling.
+
+#### 9 - Tilt Type
+This option only appears if the type is Blind.
+* None - No tilt mechanism exists on the blind
+* Integrated - Integrated tilt mechanisms use a single motor for both tilt and lift.  These mechanisms will tilt the slats to full open before raising the blind and tilt the slats to full closed before lowering the blind.
+* Tilt Motor - A separate motor is installed in the blind hardware that uses long presses on the remote buttons to tilt the slats.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/5c452f0c-1cd6-4398-a048-e980c3b91c8f)
+
+#### 10 - Tilt Time
+This option only appears when the motor type is Blind and the tilt type is either Integrated or Tilt Motor.  The tilt time is the amount of time it takes for the tilt mechanism to go from fully open to fully closed.  Unlike the up and down (lift) movement the timing is typically the same for open and closed given the way the mechanisms are constructed.
 
 ## Radio Section
 In this section you can configure the settings your CC1101 transceiver and review the communication logs.
