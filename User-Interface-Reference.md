@@ -237,12 +237,12 @@ In this section you can configure the settings your CC1101 transceiver and revie
 ### Transceiver Tab
 You can set the communication and configuration parameters for your transceiver from this tab.  Initially you will need to enable the radio in this tab before ESPSomfy RTS can communicate with your motors.
 
-![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/59aea1a9-ec9d-464f-931c-ae2fdc4d0ba2)
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/65c01bbb-7c7e-42e8-bb70-71cd4eb1b218)
 
 #### 1 - Protocol
 By setting a protocol here ESPSomfy RTS will select this protocol as the default when adding new motors.  See the protocol descriptions from the previous section.  Please note that setting this value here is only the default value that is selected when adding motors to your device.  It will not change the selected protocol for existing motors.
 
-#### 2 - Radio
+#### 2 - Bit Length
 This defines the default bit length when adding new motors.  This does not change the communications for existing motors in ESPSomfy RTS.
 
 #### 3 - Enable Radio
