@@ -140,12 +140,12 @@ So where do these names come from.  Anyway, this is another PoE card.  You will 
 | --- | ----------- | ------- |
 | 1 | GND | GND |
 | 2 | VCC | 3v3 |
-| 3 | GDO0 - This is the TX Pin | GPIO 35 |
+| 3 | GDO0 - This is the TX Pin | GPIO 04 |
 | 4 | CSN | GPIO 12 |
 | 5 | SCK | GPIO 14 |
 | 6 | MOSI | GPIO 15 |
 | 7 | MISO | GPIO 16 |
-| 8 | GDO2 - This is the RX pin | GPIO 04 |
+| 8 | GDO2 - This is the RX pin | GPIO 35 |
 
 <sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
 
