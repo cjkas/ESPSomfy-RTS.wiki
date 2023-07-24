@@ -132,7 +132,7 @@ This little board uses power over ethernet so you can run one cable to the devic
 ## LilyGO T-Internet POE
 So where do these names come from.  Anyway, this is another PoE card.  You will need the programmer card to load the initial firmware but after that it can sit in a drawer so years from now you pick it up and think... "what is this to?".  You know like that key to something you don't know what it belongs to.  Again there are not many pins available but there are just enough to get the transceiver hooked up.
 
-![image](https://user-images.githubusercontent.com/47839015/228616675-fa8d4373-5841-4f0a-b904-645de6d879e0.png)
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/8569735b-8397-4a1c-9603-9975442d88c7)
 
 <sup><sub>Special thanks to Oliver for the graphic</sub></sup>
 
