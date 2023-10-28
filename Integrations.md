@@ -755,6 +755,14 @@ Sets the member motor sensors status to windy or calm.  A value of 1 sets them t
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/a63ea9cd-db7a-4e28-bf23-06df5f0ced9f)
 
+# MQTT Auto Discovery
+ESPSomfy RTS also supports MQTT auto discovery.  However, if you are using Home Assistant I suggest you use the plugin.  The plugin has many more features including sensor sensor support.  For other platforms that support MQTT auto discovery you may find this option gets you going quickly.
+
+To set up auto discovery, navigate to the Network section and select Publish Discovery.  Then provide the root discovery topic in the field provided.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/d7493eb9-db0a-4504-a4b6-db9f4a794030)
+
+
 # Home Assistant
 So now we are down to the real reason for all this.  I want my shades in Home Assistant.  So if you are a user of Home Assist run on over to this repo and install it with HACS.
 
