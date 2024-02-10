@@ -8,6 +8,13 @@ If you have a Wrover or similar series chip then the `SomfyController.onboard.es
 
 ![image](https://user-images.githubusercontent.com/47839015/221660466-ab827cf1-4bfe-4e4d-8b5a-5b1245544a53.png)
 
+| Chip Series | Onboard File | Comments |
+| --- | --- | --- |
+| ESP32 | SomfyController.onboard.esp32.bin.zip | This includes chips marked as WROOM, WROVER, or devkit C or V1 |
+| ESP32S2 | SomfyController.onboard.esp32s2.bin.zip | This includes mini and devkit versions |
+| ESP32S3 | SomfyController.onboard.esp32s3.bin.zip | All s3 versions with 4 or 8mb of flash |
+| ESP32C3 | SomfyController.onboard.esp32c3.bin.zip | All c3 versions |
+
 Next connect your ESPSomfy RTS device to your computer with a USB data cable.  You must use a data cable and not a charge only cable.  You will not be able to tell these apart and if you are having issues communicating with the device, it is likely that you have a charge only cable.  Dig through that big box of cables that everyone has for another one and give it a try.
 
 
