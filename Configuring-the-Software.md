@@ -324,10 +324,24 @@ Unpair the shade from the group
 # Ordering Shades and Groups
 After you get done adding all your shades an groups you may find that the order in which they are shown in the web display is not to your liking.  Initially, these are in the order in which they are added to the device.  You can change this order by navigating to the Shades and/or Groups tab.  Then simply drag each one into the order in which you would like them to appear.
 
+# Repeaters
+ESPSomfy RTS has a repeater function which will listen for a remote and repeat its signal.  This can be used to extend the range of a remote that doesn't quite get it signal all the way to the target motor.  The way this works is that when a signal from a remote is heard, ESPSomfy RTS will scan its repeater list for the address of the remote.  If it hears a frame from a remote on the repeater list it will wait for a moment of radio silence and re-send that frame from its radio.  Since the range of ESPSomfy RTS is typically better than the remote, this can bridge the gap for remotes in another room or those that are out of range.
+
+Don't just willy nilly add repeaters though because you will be adding radio traffic and no two transmitters can transmit at the same time.  If you have more than one ESPSomfy RTS device never repeat the same remote from more than one ESPSomfy RTS device.  Each device will bounce frames off each other into perpetuity.  One device will repeat the command to the other device and the other device will repeat the command back to the original then the original will repeat the command to the other device and the other device will repeat the command to the original then the other device will... and I think you get the point.
+
+## To set up a repeater
+In the Somfy section click the repeater tab.  Any repeated remote addresses that are already assigned will appear in the list.  At the bottom of this tab click the scan remote button.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/4996aa97-bc49-4916-8295-a978c42e0d39)
+
+After pressing the button a screen will appear indicating that it is listening for any button presses from a remote.  Once a button press is heard, the window will close and all commands coming from that remote will be repeated.
+
+![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/0f8f52f9-8554-4f51-ba70-3d3660d612c7)
+
 # Virtual Remote
 So you are one of those poor souls that left your remote sitting on the trunk of your car and drove away.  Or the remote has managed to have an illicit affair with one of the lost socks from the dryer and ran away to a far off land, then ESPSomfy RTS has your back.  There have been a number of requests to be able to use ESPSomfy RTS without a remote for a variety of reasons.
 
-Among other things this is where the Virtual Remote tab comes into play.  You can use this tab just like a regular remote allowing you to use button combinations and different length presses.  So if you have no remote factory reset your motor then select the shade you set up for it from the dropdown and get it all paired up.  Using the button combinations you can also set the motor limits as well as pair other remotes.  You can even simulate the existence of a Sunis or Eolis device.  If you need to long press on one of the button simply long click or long tap.
+Among other things this is where the Virtual Remote tab comes into play.  You can use this tab just like a regular remote allowing you to use button combinations and different length presses.  So if you have no remote, factory reset your motor then select the shade you set up for it from the dropdown and get it all paired up.  Using the button combinations you can also set the motor limits as well as pair other remotes.  You can even simulate the existence of a Sunis or Eolis device.  If you need to long press on one of the button simply long click or long tap.
 
 Just a reminder.  Ensure you select the shade you want to control from the dropdown at the top!
 
