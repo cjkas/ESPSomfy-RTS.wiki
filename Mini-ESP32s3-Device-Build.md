@@ -6,7 +6,7 @@ The Xiao S3 however comes with an external sticker antenna for the WiFi.  Even i
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/fbc35d26-5f26-4677-ac9a-3a3b30d881af)
 
 ## The Moonshot
-Intrigued by the size of the little bugger, I decided that I would try my hand at miniaturization.  The goal was to create the smallest ESPSomfy RTS device that I could without the benefit of a 3d printer or designing a PCB for it.  After all I have a bunch of breadboards laying around.  The goal was to make something as tiny as I could.  Just in case I decided to build a rocket to the moon I could take it with me while still having room for a couple of bottles of Scotch.
+Intrigued by the size of the little bugger, I decided that I would try my hand at miniaturization.  The goal was to create the smallest ESPSomfy RTS device that I could without the benefit of a 3d printer or designing a PCB for it.  After all I have a bunch of breakout boards laying around.  The goal was to make something as tiny as I could.  Just in case I decided to build a rocket to the moon I could take it with me while still having room for a couple of bottles of Scotch.
 
 ## Parts List
 Digging around in my miscellaneous parts I came up with what I needed.  Below is a pic of the items I used.  I created a table below to give a better description of what these items are and where I got them.  What isn't shown in the pic is the 28awg silicone wire that connected it all together.  I used this wire because I have 10 different colors of it.  As well, silicone wire is very bendy so it can be pushed into tight spaces although any small gauge wire would do.
@@ -50,7 +50,7 @@ We are going to be mounting the ESP32 to the side where the long pins are locate
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/546ec3d5-4627-463c-bbb5-4b1d71282e5a)
 
 ### Solder E07-M1101D
-I used 28awg silicone wire to connect the transceiver to the breadboard.  I found it easiest to solder the wire first to the transceiver then solder it to the breadboard.  If you have the wire colors that I have you can use the color coding below but if you do not I would suggest making a chart of your own and record which color wire you soldered to which pin on the transceiver.
+I used 28awg silicone wire to connect the transceiver to the breakout board.  I found it easiest to solder the wire first to the transceiver then solder it to the breakout board.  If you have the wire colors that I have you can use the color coding below but if you do not I would suggest making a chart of your own and record which color wire you soldered to which pin on the transceiver.
 
 
 | Pin | Color | ESP32 | Description |
@@ -70,8 +70,8 @@ You want the wires coming out of the top of the board.  If you examine the trans
 
 I cut one 4inch length of wire of each color (8 pieces) then carefully matched them to the pin number below.  Once I got all of the wires soldered to the transceiver I used a short piece of shrink tube to keep them together.  I did this so that it was less likely to stress any one wire while soldering them to the board or handling during assembly.
 
-### Solder to Breadboard
-Before mounting the ESP32s3 onto the breadboard I soldered the wires from the transceiver to the board between the sets of pins.  This proved to provide a compact way of keeping the wires secure and relieve stress on the solder joints.  When the ESP32s3 is finally soldered to the board, the wires will be between the two boards.  The picture below highlights the locations where I soldered the wires.
+### Solder to Breakout board
+Before mounting the ESP32s3 onto the breakout board I soldered the wires from the transceiver to the board between the sets of pins.  This proved to provide a compact way of keeping the wires secure and relieve stress on the solder joints.  When the ESP32s3 is finally soldered to the board, the wires will be between the two boards.  The picture below highlights the locations where I soldered the wires.
 
 #### TIP: Solder order
 Start with pin the pins that are closest to the transceiver while soldering and ensure at least 5/8 of an inch between each board.  Cut the wire to length while keeping the proper distance between the boards.  This way when you set it into the PVC enclosure it will fit neatly with the transceiver on one side and the ESP32s3 on the other.  Optimum solder order 5, 4, 7, 6, 8, 2, 3, 1.
