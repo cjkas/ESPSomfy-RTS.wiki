@@ -101,7 +101,7 @@ After you have fit the case to your liking, position the antenna on top of the b
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/79be19ec-4f5f-4769-a60e-bfdfb93b6488)
 
 ## Final Device
-Once you are done you will have a device that looks like the one in the picture.  And if you have a wishing well the quarter will have some utility.  These days you can't even pay attention with a quarter.  A few suggestions on this is that you should wish for at least $20 bill.
+Once you are done you will have a device that looks like the one in the picture.  And if you have a wishing well the quarter will have some utility.  These days you can't even pay attention with a quarter.  A few suggestions on this is that you should wish for at least $20 bill.  While it won't buy you lunch, a trip to the moon, or even a bottle of Scotch, you can use it to buy parts to make another ESPSomfy RTS device.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/d9d37220-8032-4c98-89ce-59fcb67ccf03)
 
