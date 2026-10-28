@@ -11,9 +11,10 @@ If you have a Wrover or similar series chip then the `SomfyController.onboard.es
 | Chip Series | Onboard File | Comments |
 | --- | --- | --- |
 | ESP32 | SomfyController.onboard.esp32.bin.zip | This includes chips marked as WROOM, WROVER, or devkit C or V1 |
-| ESP32S2 | SomfyController.onboard.esp32s2.bin.zip | This includes mini and devkit versions |
+| ESP32S2 | SomfyController.onboard.esp32s2.bin.zip | Last built for v2.4.7. Releases from v3.0.0 have no S2 file |
 | ESP32S3 | SomfyController.onboard.esp32s3.bin.zip | All s3 versions with 4 or 8mb of flash |
-| ESP32C3 | SomfyController.onboard.esp32c3.bin.zip | All c3 versions |
+| ESP32C3 | SomfyController.onboard.esp32c3.bin.zip | v3.1.0 to v4.0.0.beta have no C3 file. From v4.0.0, chip revision v0.3 or later only. esptool prints the revision when it connects, e.g. `Chip is ESP32-C3 (QFN32) (revision v0.4)`. An older C3 stays on v3.0.x |
+| ESP32C6 | SomfyController.onboard.esp32c6.bin.zip | From v3.0.10. It has one app slot, so it is updated over USB with this file, not with Update Firmware in the web UI. This file also replaces the configuration: take a backup first and restore it afterwards |
 
 Next connect your ESPSomfy RTS device to your computer with a USB data cable.  You must use a data cable and not a charge only cable.  You will not be able to tell these apart and if you are having issues communicating with the device, it is likely that you have a charge only cable.  Dig through that big box of cables that everyone has for another one and give it a try.
 
