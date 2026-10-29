@@ -113,31 +113,28 @@ The ESP32 does not have an integrated real time clock.  As a result, it uses a t
 By checking this box ESPSomfy RTS will publish the universal plug and play interface on your network.  This allows for discovery of the device on some networks.  For instance, if you are running a windows environment each ESPSomfy RTS device will appear in the network section when the device is booted.  Keep in mind ESPSomfy RTS will always publish itself and its services over MDNS.
 
 ### Security Tab
-The security tab allows you to configure your authentication options and permissions.  While the permission list is limited, this should provide you with the ability to allow control of the ESPSomfy RTS device on your network.
-
-#### Secure Config Only
-When this box is checked users on the network will not need to login to the ESPSomfy RTS device to operate the configured motors.  However, they will be required to login when the mode changes from Home Mode to Configuration Mode.
+The security tab sets whether people need to log in to use the ESPSomfy RTS device.
 
 #### Security Type
-The security type allows you to set authentication in three specific modes.  After selecting a mode the screen will change with the options available for that mode.  The available modes are None, Pin Entry, and Password
+The security type allows you to set authentication in three specific modes.  After selecting a mode the screen will change with the options available for that mode.  The available modes are None, Pin Entry, and Password.  Pin Entry and Password both make the device **Secured**: the web page asks you to log in before it shows anything, for the Home page as well as for configuration.
 
 ##### None
-No separate login required
-
-![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/b5712f36-3476-4c29-a7ea-2e43f6f309c4)
+No login required.  Anyone on your network can operate and configure the device.
 
 ##### Pin Entry
-A pin login is provided when the permissive mode is selected
-
-![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/e9bc8d79-76e3-497f-a559-b5797bcb3e87)
+A 4-digit PIN is asked for when the page opens.
 
 ##### Password
-A username and password login is provided when the permissive mode is selected.
+A username and password are asked for when the page opens.
 
-![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/49b06c4b-a9dc-48d4-85c7-61a30219d95c)
+Home Assistant asks for the same PIN or password when you add the device.  Scripts that call the device need a token from the login: see [Integrations](Integrations#security).  After 5 failed logins the device refuses logins from that address for a while, longer after each further failure.
+
+Keep your PIN or password safe.  The only way to recover a lost one is to flash the onboard file over USB, which also wipes your configuration.
+
+Versions before 4.0.0 also had a "Secure Config Only" option, which asked for the login only in Configuration mode.  4.0.0 removed it, and a device that used it is Secured after the update.
 
 ### Firmware Tab
-The firmware tab provides all the interfaces for backing up and restoring your device as well as installing firmware updates.
+The firmware tab shows the chip, the installed firmware and application versions, and the device's memory and uptime.  From here you back up and restore your device ([Backup and Restore](Configuring-the-Software#backup-and-restore)) and upload firmware updates ([Updating ESPSomfy RTS](Updating-ESPSomfy-RTS)).  `Refresh Cache` reloads the web UI from the device.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/ec26b621-93ab-4b13-9b07-f7b9a4080359)
 
@@ -189,6 +186,7 @@ The protocol determines how ESPSomfy RTS talks to your motor.  If the frequency 
 * RTS - Standard protocol for Somfy branded motors.
 * RTW - This protocol has shown up in Europe under ASA Motors brand.
 * RTV - Protocol variant where the motors are stamped to operate at 433.92Mhz.
+* IO-Relay, IO-Remote - Not radio: the motor is driven through GPIO pins, from relays or a wired-up remote.  See [Controlling Motors with GPIO](Controlling-Motors-with-GPIO).
 
 #### 2 - Bit Length
 Somfy RTS remotes with step wheels often use an 80-bit protocol for the step wheel.  If you select this option, a step wheel timing option will also become available.  The timing for the steps are determined by the movement over the up or down timing.
@@ -202,6 +200,7 @@ The type of motor determines the options that are configurable on the motor.  Fo
 * Blind - Adds tilt timing and mechanism functions to a standard roller shade.
 * Drapery - Where the motor is mounted on the left or right to draw a curtain.
 * Awning - Horizontal movement mechanism.  Adds Sun/Wind sensor functions.
+* Garage doors, dry contacts and gates - See the full list of types in [Configuring the Software](Configuring-the-Software#type).
 
 #### 4 - Remote Address
 A unique identifier for the reference of the motor in ESPSomfy RTS.  All remote addresses within the area of the shades must be unique and should not change after it has been paired with the motor.  If you want to change this value after it has been paired you should first un-pair it, change it, then pair it again.  ESPSomfy RTS will generate a unique address for all motors that is unique no matter how many ESPSomfy RTS devices you have built.
@@ -223,6 +222,8 @@ This option only appears if the type is Blind.
 * None - No tilt mechanism exists on the blind
 * Integrated - Integrated tilt mechanisms use a single motor for both tilt and lift.  These mechanisms will tilt the slats to full open before raising the blind and tilt the slats to full closed before lowering the blind.
 * Tilt Motor - A separate motor is installed in the blind hardware that uses long presses on the remote buttons to tilt the slats.
+* Tilt Only - The motor only tilts the slats; the blind is always all the way down.
+* Euro Tilt - A short press on the remote tilts the slats and a long press raises or lowers the blind.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/5c452f0c-1cd6-4398-a048-e980c3b91c8f)
 
@@ -247,6 +248,8 @@ This defines the default bit length when adding new motors.  This does not chang
 
 #### 3 - Enable Radio
 This checkbox enables or disables the transceiver on ESPSomfy RTS. When first installed, the transceiver is disabled so you can ensure the pins are set properly for your device configuration.  For Ethernet connected ESP32 modules it is important that you do not share any pins with the Ethernet module as it can damage it.  Often there are no protections on the Ethernet PHY pins.
+
+Next to it, **Noise Detection** helps a radio that nearby RF interference keeps disrupting: when it is on and more than 100 pulses arrive within 10 seconds, the device stops listening for 100ms.
 
 #### 4 - SPI Pin Settings
 The CC1101 transceiver is configured using a Serial Peripheral Interface (SPI) communication channel.  These settings must match the pins used on the ESP32 for the corresponding pins on the transceiver module.  Review the documentation for the transceiver you purchased or the hardware section of ESPSomfy RTS wiki to verify these values.  If you cannot get the Radio not Initialized message to go away you most likely have these settings incorrect.
@@ -293,10 +296,14 @@ A brief description of the columns is provided below:
    * My+Up+Down
    * Up+Down
    * Prog
-   * SunFlag
+   * Sun Flag
+   * Flag
    * Sensor
    * Step Up
    * Step Down
+   * Toggle
+   * Favorite
+   * Stop
 * Code - The rolling code used in the frame from the remote.
 * RSSI - The Receive Signal Strength Indicator (RSSI) value for the frame.
 * Bits - The number of bits that were used to reflect the frame.  This is most often 56 or 80 bits.

@@ -1,14 +1,12 @@
 From here on out we just need to get the shades talking to the ESPSomfy RTS device.  You will first connect the device to your local network then add the shades, pair them, and link the remotes.
 
 # Initial Network Connection
-When the software is first connected it will start its own ESPSomfy RTS wifi network in Access Point (AP) mode.  You will need to connect to this network so you can configure ESPSomfy RTS to connect to your network.  So open your WiFi networks and connect to the unsecured network named `ESPSomfy RTS`.  Once connected navigate to `http://192.168.4.1` and it will bring up the blank Home screen.  Click on the gear icon at the upper right to open the configuration screen and select the Network section.  Initially, the transceiver will not be initialized until you enable it in a later step.  This is to ensure you have the pin mappings set correctly so do not worry about this message for now.  First lets get you connected to your home network.
+When the software is first connected it will start its own ESPSomfy RTS wifi network in Access Point (AP) mode.  You will need to connect to this network so you can configure ESPSomfy RTS to connect to your network.  So open your WiFi networks and connect to the unsecured network named after the device's host name, `ESPSomfyRTS` on a new device.  Once connected navigate to `http://192.168.4.1` and it will bring up the blank Home screen.  Click on the gear icon at the upper right to open the configuration screen and select the Network section.  Initially, the transceiver will not be initialized until you enable it in a later step.  This is to ensure you have the pin mappings set correctly so do not worry about this message for now.  First lets get you connected to your home network.
 
 ## Set Initial System Options
 When first setting up ESPSomfy RTS you should first name the device and provide the time zone you are located in.  If you have your own NTP time server then you can also provide that information as well.  
 
 If you have computers that support Universal Plug and Play (uPnP) such as Microsoft Windows you can check the Broadcast uPnP over SSDP and your ESPSomfy RTS device will show up in your network list.  If you uncheck this option ESPSomfy RTS will not broadcast uPnP over SSDP.
-
-ESPSomfy RTS can check github for updates.  If a new version is available it will alert you in the Web UI as well as trigger the update entity in Home Assistant if you installed the integration there.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/4069a65b-2996-4ad5-929c-603ce6cb90a8)
 
@@ -35,6 +33,8 @@ ESPSomfy RTS supports roaming between access points in a mesh network as of v2.4
 By default roaming is enabled and should provide you with the most reliable Wifi connection on your mesh network but if you have a router setup that does not include mesh technologies or multiple access points or you are using AP binding on your router, simply uncheck the `Enable Roaming` checkbox and save the adapter.  This will stop ESPSomfy RTS from even looking for a different AP to connect to.
 
 ### Using Hardwired Ethernet
+Only the original ESP32 can drive a wired Ethernet chip, so only its firmware supports Ethernet.  The ESP32-S3, C3, C5 and C6 builds connect over WiFi.
+
 If you have one of the hardwired ethernet ESP32 devices select the Use Ethernet checkbox.  This will change the screen to allow you to configure the Physical Hardware (PHY) for your Ethernet enabled ESP32 device.  Use care to ensure you have properly configured the hardware as many of those boards have no protections on the connection between the ESP32 microcontroller and the Ethernet chip.  You can damage the Ethernet chip with improper settings.
 
 Select your board from the Board Type dropdown.  Many of the Ethernet enabled boards are listed in this dropdown but if it is not listed break out the documentation for your board and enter them as a Custom Config.  Again take care to get these settings correct.  If your board is listed take a moment to ensure nothing has changed in the manufacturing since these settings were first obtained from the documentation.  You will be presented with a confirmation screen when you save the adapter.
@@ -58,7 +58,7 @@ By default ESPSomfy RTS uses the Domain Host Control Protocol (DHCP) settings in
 If you are old school and don't have enough complexity in your life you can configure a static IP by navigating to Network -> DCHP/Static IP in the configuration pages.  When you uncheck the Acquire IP Address automatically (DHCP) checkbox the settings for setting up a fixed IP address will appear.  If you do not know what values you should use for this just don't do it and reserve an address in the DHCP server of your router.  Then simply call it a day.
 
 # Set up the Transceiver
-Initially, ESPSomfyRTS will start with the transceiver disabled.  Now that you have the network connected, you will need to ensure the pin mappings match the wiring that you used when initially building your device.  To set up and configure your transceiver navigate to the transceiver configuration screen.  While in configuration mode click the `Radio` section.  From here you can set up the transceiver.  A detailed description of the Transceiver options can be found in this [Wiki](https://github.com/rstrouse/ESPSomfy-RTS/wiki/User-Interface-Reference#transceiver-tab).
+Initially, ESPSomfyRTS will start with the transceiver disabled.  Now that you have the network connected, you will need to ensure the pin mappings match the wiring that you used when initially building your device.  To set up and configure your transceiver navigate to the transceiver configuration screen.  While in configuration mode click the `Radio` section.  From here you can set up the transceiver.  A detailed description of the Transceiver options can be found in this [Wiki](User-Interface-Reference#transceiver-tab).
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/0c294543-b490-4989-a041-c7741cf930b5)
 
@@ -172,11 +172,16 @@ Sun and wind sensors can be connected to any motor.  However, not all motors pro
 | ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/47bf8d7e-6451-4872-9406-f900e7af5ed1) | Gate (left) | 3 button gate controller where the up button opens the gate and the down closes it.  The fixed position of the gate will be represented on the left. | Up, Down, My |
 | ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/8f941b68-969b-4851-b58c-a6bd295e12a9) | Gate (right) | 3 button gate controller where the up button opens the gate and the down button closes it.  The fixed position of the gate will be represented on the right. | Up, Down, My |
 | ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/eb7c7a7b-929e-4e6d-93f9-7d57daff8f5c) | Gate (center) | 3 button gate controller where the up button opens the gate from the middle and the down button closes it.  The gate consists of two panels that open from the center. | Up, Down, My |
+| | Gate (1-button left) | 1 button gate controller.  Like the 1-button garage door, each press of the button moves, stops or reverses the gate, so it can't be sent to a position.  The fixed side is on the left. | Toggle |
+| | Gate (1-button center) | 1 button gate controller with two panels that open from the center. | Toggle |
+| | Gate (1-button right) | 1 button gate controller.  The fixed side is on the right. | Toggle |
 
 There are a number of tilt mechanisms supported by ESPSomfy RTS.  If this is a blind with a tilt function you should select the appropriate type of tilt mechanism that is used on the motor.  These are described below.
 * ***None*** - The slats of the blind are manually controlled or not controllable remotely.
 * ***Tilt Motor*** - The motor assembly is actually two motors in one where a long press on the remote moves the slats open or closed and a short press raises or lowers the blind.
 * ***Integrated*** - When the up button is pressed the slats fully open before the motor raises the blind.  Conversely, the down button fully closes the slats before lowering the blind.  This allows the slats to be tilted with the blind in any lift position.
+* ***Tilt Only*** - The motor only tilts the slats.  ESPSomfy RTS treats the blind as always all the way down, and up and down open and close the slats.
+* ***Euro Tilt*** - The other way round from a Tilt Motor: a short press on the remote tilts the slats and a long press raises or lowers the blind.
 
 All types except garage doors add support for Sun/Wind sensors that retract an awning or close the drapes whenever the sun goes away.  The also often contain a wind function that can ensure your precious butterfly wing awning attached to the house does not become your neighbor's awning.  Selecting Sun Sensor on the configuration panel adds controls for turning on or off the sun function.  For the sensor to work properly you will need to link it to the motor using the link remote function.  After all, this sensor operates as if it were a remote.
 
@@ -236,7 +241,7 @@ Once you are satisfied with your settings press the `Add Shade` button.  This wi
 
 * **Save Shade** - Saves the current settings for the shade
 * **Pair Shade** - Allows you to pair the shade with the somfy motor
-* **Link Remote** - Links the channel on your Somfy remote to the shade.  This ensures the position of the shade can be known at all times.  You can link up to 5 channels to each shade.  Beyond that you probably need to simplify your life because you have remotes strewn everywhere.  Honestly you should get checked.
+* **Link Remote** - Links the channel on your Somfy remote to the shade.  This ensures the position of the shade can be known at all times.  You can link up to 7 channels to each shade.  Beyond that you probably need to simplify your life because you have remotes strewn everywhere.  Honestly you should get checked.
 
 After your shade has been added click the Done button to to dismiss the current shade.
 
@@ -379,9 +384,9 @@ Just a reminder.  Ensure you select the shade you want to control from the dropd
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/f0e29f50-bcfd-4d0e-b128-e15277567841)
 
 # Backup and Restore
-You may back up the settings on your ESPSomfy RTS device at any time using the backup function.  Originally, this function backed up only the Shades and Groups settings but starting with v2.1.6 this function also backs up the Radio Settings, System Options, and Network configuration.  However, this function will not back up the following items:
+You may back up the settings on your ESPSomfy RTS device at any time using the backup function.  It backs up the rooms, shades, groups and their rolling codes, the repeaters, the System Options, the Network configuration including the MQTT broker and topics, and the Radio Settings.  However, this function will not back up the following items:
 * WiFi connection (SSID or Passphrase)
-* MQTT Settings
+* MQTT username and password
 * Security Settings
 
 The backup file is presented in clear text and including these items would expose secrets that should have been set up prior to restoring a backup file anyway.  So keep these items in a secure place and feel good about the file not containing information that can be used to mess with your network.
@@ -392,10 +397,12 @@ ESPSomfy RTS is capable of ensuring you do not restore a recipe for Hot Dish to 
 
 To restore the settings you can simply upload a valid backup file to the device using the `Restore` button.  You will be presented with options that allow you to restore portions of the information in the backup file.  Check each option that you want to restore.
 
-* Restore Shades and Groups:  All shades and groups will be restored to the configuration in the backup file.  Any previous configurations will be lost. 
- Because rolling codes are incremented sequentially, if there are any rolling codes stored on the ESPSomfy RTS these will be matched to the addresses for the shades or groups so they continue to operate without resetting them.
-* Restore System Settings: Restores the SSDP, Hostname, and Time server settings.  Security options are not restored and no changes will be made to the security settings.
-* Restore Network Settings:  All options from the Network section of the configuration will be restored with the exception of the MQTT settings, SSID and Passphrase.  However, if you are restoring to an Ethernet enabled device, it will not restore the adapter settings.  Many of the ESP32 ethernet boards do not contain any protection on the ethernet chip.  Incorrect settings can destroy this chip so ESPSomfy RTS will only restore the adapter settings where the backup came from the target ESP32.
+* Restore Shades and Groups:  All rooms, shades and groups will be restored to the configuration in the backup file.  Any previous configurations will be lost.
+ The rolling codes come back from the backup too, even when they are lower than the ones on the device.  If the backup is older than the last commands the device sent, the motors ignore those addresses until the codes catch up with the last ones they heard: press the button a few times, or pair again.
+* Restore Repeaters:  Replaces the list of repeated remotes with the one in the backup.
+* Restore System Settings: Restores the SSDP, Hostname, Time Zone and Time server settings.  Security options are not restored and no changes will be made to the security settings.
+* Restore Network Settings:  The adapter choice and the DHCP/Static IP settings are restored, but not the SSID and Passphrase.  However, the Ethernet adapter settings are only restored to the same ESP32 the backup came from.  Many of the ESP32 ethernet boards do not contain any protection on the ethernet chip, and incorrect settings can destroy it.
+* Restore MQTT Settings:  Restores the MQTT broker, port, topics and discovery setting.  The username and password are not in the backup, so the device keeps its own.
 * Restore Radio Settings:  This will restore all the radio configuration settings for the device.  This includes all the protocol and pin settings as well as any tuning you may have done for the transceiver.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/f6eff198-2d39-4503-8622-f2e37f7e8370)

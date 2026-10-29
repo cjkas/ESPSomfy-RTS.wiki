@@ -187,7 +187,7 @@ This is a wired ethernet model from Everything Smart that can be connected via P
 <sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
 
 # ESP32s3 Mini
-This is a tiny little postage stamp sized board.  Visit the following [wiki](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Mini-ESP32s3-Device-Build) for an act of miniaturization build.  Here are the pinouts below that work really well.
+This is a tiny little postage stamp sized board.  Visit the following [wiki](Mini-ESP32s3-Device-Build) for an act of miniaturization build.  Here are the pinouts below that work really well.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/56a660f0-209a-4074-ba78-827f126099cb)
 
