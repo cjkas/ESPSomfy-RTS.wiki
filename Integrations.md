@@ -1,224 +1,67 @@
-The primary purpose of ESPSomfy-RTS was not to build a cute little user interface for my shades as much as it is intended as a platform for integrating these shades into other platforms.  To that end I have included a swiss army knife of integration options to allow you to build your own.
+ESPSomfy RTS is meant as much for driving your shades from other systems as from its own web page. There are four ways in:
 
-Integration options include:
-* Rest Commands - Representation state objects using HTTP GET, POST, and PUT commands for controlling the shades.
-* Websockets - You can subscribe to the websocket interface and it will notify you in real time of movement on the shades.
-* MQTT - A bidirection MQTT connection is available for commanding the shades as well as the current state.
-* Home Assistant - An out-of-the-box integration for Home Assistant has been created. (the primary reason for this project)
+* **HTTP commands**: one-line `shadeCommand`, `groupCommand` and `tiltCommand` requests, for scripts, Node-RED and anything else that can send a URL.
+* **Socket (protocol 2)**: the websocket the web page and Home Assistant use. It does everything: commands, edits, settings, and live events as the shades move.
+* **MQTT**: the device publishes its shades and groups to your broker and takes commands from it. It can also publish MQTT discovery for Home Assistant and other platforms.
+* **Home Assistant**: a custom integration, installed with HACS.
 
-# Rest Commands
-There is a Rest interface built into the software for controlling the shades on port 8081.  This is also used by the UI to configure the shades but the most interesting command is the `shadeCommand` endpoint.  There is also a configuration set but that is something for another day.  Look at the code if you want information on how to tweak the module, shade, radio, network, or MQTT configuration.  This interface is on the default port 80 port but it may be secured so you will need to provide credentials for it to operate in the form of an apikey as an http header.
+> [!IMPORTANT]
+> **Coming from 3.x?** Version 4.0.0 changed this page more than any release before it.
+> * There is one server, on **port 80**. Ports 8081 (the HTTP API) and 8080 (the old socket) are gone. Scripts change only the port: `http://<ip>:8081/shadeCommand?...` becomes `http://<ip>/shadeCommand?...`.
+> * Only `/shadeCommand`, `/groupCommand` and `/tiltCommand` remain for scripts. `/controller`, `/discovery`, `/shades`, `/groups`, `/setPositions`, `/setSensor` and the rest were removed: use the socket or MQTT for those (see [What became of the other routes](#what-became-of-the-other-routes)).
+> * Home Assistant needs version **3.0.0 or later** of the integration, from [cjkas/ESPSomfy-RTS-HA](https://github.com/cjkas/ESPSomfy-RTS-HA). Older versions stop working against 4.0.0.
+> * **Secure Config Only** is gone. A device set to it becomes **Secured** when it upgrades, so it asks for a login on the main page, and scripts need a token.
+> * MQTT is unchanged, apart from the topics listed under [MQTT](#mqtt).
 
-You can use Postman for trying out the Rest interface or to send a simple GET you can simply type the command into a browser.  For instance `http://<ip address>:8081/shadeCommand?shadeId=1&command=down` will close the shade with id 1.
+# Security
+There are two security modes, set under Security in the web page.
 
-## GET /controller
-Returns the public controller configuration
+* **None**: everything is open.
+* **Secured** (a PIN or a username and password): every request needs a token, except the web page's own files, `/loginContext`, `/login` and `/upnp.xml`. Requests without a valid token are answered with `401 Unauthorized API Key`.
 
-### Parameters:
-None
+You get a token from [`/login`](#getputpost-login) and send it:
+* on HTTP requests, in an `apikey` header;
+* on the socket, as `?apikey=<token>` on the URL: `ws://<ip>/ws?apikey=<token>`.
 
-### Returns
-JSON
+A token is tied to the IP address of the client that logged in. It survives reboots, and stays good until the PIN or password changes. Log in again when your client's IP changes or a request comes back 401.
 
-See `GET /shades` endpoint for descriptions of shade reference objects.
+Failed logins are limited per IP address. After 5 failures the IP is refused for 30 seconds, and each further failure doubles that, up to 15 minutes. While refused, `/login` answers `429` with a `Retry-After` header, even for the right credentials. A successful login, or an hour without a failure, clears the count.
 
-See `GET /groups` endpoint for descriptions of group reference objects.
+In either mode, the socket refuses a connection opened from another website's page (its `Origin` header doesn't name the device). Scripts and other clients that aren't browsers send no `Origin` and are not affected.
 
-<details>
-<summary>Return Example</summary>
-
-```json
-{
-  "maxShades": 32,
-  "maxGroups": 16,
-  "maxGroupedShades": 32,
-  "maxLinkedRemotes": 7,
-  "startingAddress": 515020,
-  "transceiver": {
-    "config": {
-      "type": 56,
-      "TXPin": 13,
-      "RXPin": 12,
-      "SCKPin": 18,
-      "MOSIPin": 23,
-      "MISOPin": 19,
-      "CSNPin": 5,
-      "rxBandwidth": 99.97000122,
-      "frequency": 433.4200134,
-      "deviation": 47.59999847,
-      "txPower": 10,
-      "proto": 0,
-      "enabled": true,
-      "radioInit": true
-    }
-  },
-  "shades": [],
-  "groups": []
-}
+```sh
+# Secured with a PIN
+TOKEN=$(curl -s "http://192.168.1.50/login?pin=1234" | jq -r .apiKey)
+curl -H "apikey: $TOKEN" "http://192.168.1.50/shadeCommand?shadeId=1&command=up"
 ```
 
-</details>
+# HTTP routes
+Everything is on port 80. The command routes take their parameters in the URL or as a JSON body, with `GET`, `PUT` or `POST`.
 
-## GET /discovery
-Returns a discovery object that contains the unique if and firmware version of the ESPSomfy RTS device.  This is similar to the `/controller` endpoint but does not contain the configuration information.  Use this endpoint as a lighter weight configuration output.  The shade and group references omit the configuration data and the transceiver config is not included.
+| Route | What it is for |
+|---|---|
+| `GET /loginContext` | the security mode and device info, before logging in |
+| `GET\|PUT\|POST /login` | gets a token |
+| `GET\|PUT\|POST /shadeCommand` | sends a command to a shade, or moves it to a position |
+| `GET\|PUT\|POST /groupCommand` | sends a command to a group |
+| `GET\|PUT\|POST /tiltCommand` | tilts a shade's slats |
+| `GET /backup` | downloads a backup file (`?attach=true` names it for a browser) |
+| `POST /restore` | uploads a backup file to restore |
+| `POST /updateFirmware`, `POST /updateApplication` | uploads `firmware.bin` or `littlefs.bin`, see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS) |
+| `GET /upnp.xml` | the SSDP description, used by Windows' Network view and some routers |
+| `ws://<ip>/ws` | the socket, see [Socket (protocol 2)](#socket-protocol-2) |
 
-### Parameters
-None
+## GET /loginContext
+Tells a client how to log in, and which device it found. Never needs a token.
 
-### Returns
-JSON
-
-* `authType` - The type of authentication required for a valid api key
-   * `0` = No Authentication
-   * `1` = Pin Entry
-   * `2` = Username/Password
-* `permissions` - The bitmask permissions granted with login
-   * `0x00` - All permissions including configuration
-   * `0x01` - Only the configuration functions require authentication
-
-See `GET /shades` endpoint for descriptions of shade reference objects.
-
-See `GET /groups` endpoint for descriptions of group reference objects.
-
-<details>
-<summary>Return Example</summary>
-
-```json
-{
-  "serverId": "49E4AC",
-  "version": "v2.0.0",
-  "model": "ESPSomfyRTS",
-  "hostname": "ESPSomfyRTS",
-  "authType": 1,
-  "permissions": 0,
-  "shades": [],
-  "groups": []
-}
-```
-
-</details>
-
-## GET|PUT|POST /groupCommand
-Sends a command for a group.
-
-### Parameters
-* `groupId` - The id of the group to send the command to [1-16].
-* `command` - The command to send to the group.
-   * `m | My | my` - My
-   * `u | Up | up` - Up
-   * `d | Down | down` - Down
-* `repeat` - The number of repeats to send for the group. ESPSomfy RTS sends 1 frame plus 1 repeat for a total of 2 frames.
-
-`GET /groupCommand?groupId=1&command=up` - Moves all the shades in the group to the full open position.
-`GET /groupCommand?groupId=1&command=my` - Moves all the shades in the group that are currently stationary to the favorite position.
-
-### Returns
-JSON reference to the group
-
-## GET /groups
-Gets an array of groups that are configured on the device
-
-### Parameters
-None
-
-### Returns
-JSON
-
-* `proto` - The protocol assigned to the group for transmit communication
-   * `0` = RTS
-   * `1` = RTW
-   * `2` = RTV
-* `linkedShades` - An array of shade/motor references that are members of the group
-
-See `GET /shades` endpoint for descriptions of linkedShade objects.
-
-<details>
-<summary>Return Example</summary>
-
-```json
-[
-  {
-    "groupId": 1,
-    "name": "My Group",
-    "remoteAddress": 515023,
-    "lastRollingCode": 120,
-    "bitLength": 56,
-    "proto": 0,
-    "linkedShades": [
-      {
-        "shadeId": 1,
-        "name": "My Awning",
-        "remoteAddress": 515021,
-        "paired": false,
-        "shadeType": 3,
-        "bitLength": 56,
-        "proto": 0,
-        "flags": 0,
-        "lastRollingCode": 25
-      },
-      {
-        "shadeId": 2,
-        "name": "My Blind",
-        "remoteAddress": 515022,
-        "paired": false,
-        "shadeType": 1,
-        "bitLength": 56,
-        "proto": 0,
-        "flags": 0,
-        "lastRollingCode": 44
-      },
-      {
-        "shadeId": 3,
-        "name": "My Shutter",
-        "remoteAddress": 515024,
-        "paired": false,
-        "shadeType": 4,
-        "bitLength": 56,
-        "proto": 0,
-        "flags": 0,
-        "lastRollingCode": 13
-      }
-    ]
-  }
-]
-```
-
-</details>
-
-## GET|PUT|POST /login
-Gets an apikey for future calls that are secured.  As of 2.0.0 only the configuration setters check the apikey
-
-### Parameters
-All parameters are passed as JSON or on as parameters on the encoded url.  When the authType is Pin Entry then the pin must be supplied when the authType is Password then the username and password must be supplied.
-
-* `pin` - The pin defined in the ESPSomfy RTS security configuration
-* `username` - The username defined in the ESPSomfy RTS security configuration
-* `password` - The password defined in the ESPSomfy RTS security configuration
-
-You can pass all 3 but ESPSomfy RTS will only authenticate using the applicable settings.
-`GET /login?pin=1234&username=myUsername&password=myPassword`
-
-<details>
-<summary>Example JSON Payload</summary>
-
-```json
-{
-   "pin": 1234
-   "username": "myUser"
-   "password": "myPassword"
-}
-
-```
-
-</details>
-
-### Returns
-JSON
-
-* `type` - The authentication type used to authenticate the user
-* `success` - true if the login was successful
-* `msg` - A message that is displayed for the login
-* `apiKey` - The generated api key SHA-256 hash for the login
+* `type` - the security mode
+   * `0` = None
+   * `1` = PIN
+   * `2` = Username and password
+* `serverId` - derived from the ESP32's chip id, this identifies the device. It doesn't change when the IP address or hostname does.
+* `version` - the firmware version
+* `model` - always `ESPSomfyRTS`
+* `hostname` - the device's hostname
 
 <details>
 <summary>Return Example</summary>
@@ -226,61 +69,123 @@ JSON
 ```json
 {
   "type": 1,
-  "success": true,
-  "msg": "Login successful",
-  "apiKey": "9b92ba08950cd40451eeb41d8e137e3c35bc6dc6ed0b695f7a4724cfc0ba702f"
+  "serverId": "49E4AC",
+  "version": "v4.0.0",
+  "model": "ESPSomfyRTS",
+  "hostname": "ESPSomfyRTS"
+}
+```
+
+</details>
+
+## GET|PUT|POST /login
+Gets a token for the other routes and the socket.
+
+### Parameters
+In the URL or as a JSON body. Send the PIN under a PIN, and the username and password under a password. Under None, any request succeeds.
+
+* `pin` - the PIN set in the security settings
+* `username` - the username set in the security settings
+* `password` - the password set in the security settings
+
+`GET /login?pin=1234`
+
+<details>
+<summary>Example JSON Payload</summary>
+
+```json
+{
+  "username": "myUser",
+  "password": "myPassword"
+}
+```
+
+</details>
+
+### Returns
+JSON
+
+* `type` - the security mode, as in `/loginContext`
+* `success` - true when the login succeeded
+* `msg` - a message for people
+* `apiKey` - the token, on success
+* `retryAfter` - on a `429`, the seconds until this IP may try again
+
+<details>
+<summary>Return Examples</summary>
+
+```json
+{
+  "type": 1,
+  "apiKey": "9b92ba08950cd40451eeb41d8e137e3c35bc6dc6ed0b695f7a4724cfc0ba702f",
+  "msg": "Success",
+  "success": true
+}
+```
+A wrong PIN, answered with `401`:
+```json
+{
+  "type": 1,
+  "msg": "Invalid credentials",
+  "success": false
+}
+```
+Too many failures, answered with `429`:
+```json
+{
+  "type": 1,
+  "msg": "Too many failed logins. Try again in 60 s.",
+  "success": false,
+  "retryAfter": 60
 }
 ```
 
 </details>
 
 ## GET|PUT|POST /shadeCommand
-Sends a command to the identified shade.
+Sends a command to a shade, or moves it to a position.
 
 ### Parameters
-Parameters can be supplied on the url or as a json object on the body.
+* `shadeId` - required, the shade's id [1-32].
+* `command` - the command to send. Send this or `target`. Names are case insensitive, and any of the forms separated by `|` work.
+   * `m | My` - My
+   * `u | Up` - Up
+   * `d | Down` - Down
+   * `mu | MyUp | My+Up` - My+Up
+   * `md | MyDown | My+Down` - My+Down
+   * `ud | UpDown | Up+Down` - Up+Down
+   * `mud | MyUpDown | My+Up+Down` - My+Up+Down
+   * `p | Prog` - Prog
+   * `s | SunFlag` - turns the sun sensor on
+   * `f | Flag` - turns the sun sensor off
+   * `su | StepUp` - StepUp (80-bit only, as the thumbwheel)
+   * `sd | StepDown` - StepDown (80-bit only, as the thumbwheel)
+   * `t | Toggle` - Toggle (one-button garage doors and gates)
+   * `fav | Favorite` - Favorite (80-bit motors that support it)
+   * `Stop` - Stop (80-bit motors that support it)
+* `target` - the position to move to, 0-100. Used only when `command` isn't sent.
+* `repeat` - optional, how many times to repeat the frame. Left out, the shade's own repeat setting is used.
+* `stepSize` - optional, 1-127, the size of a step (80-bit motors that support it).
 
-* `shadeId` - Required numeric identifier for the shade 1-32.
-* `target` - Optional target percentage [0-100] that the shade should move to if the command is not provided.
-* `command` - Optional command value required if target is not sent.  You may use any of the forms separated by '|' below.
-   * `m | My | my` - My
-   * `u | Up | up` - Up
-   * `d | Down | down` - Down
-   * `mu | MyUp | myup` - My+Up
-   * `md | MyDown | mydown` - My+Down
-   * `ud | UpDown | updown` - Up+Down
-   * `mud | MyUpDown | myupdown` - My+Up+Down
-   * `p | Prog | prog` - Prog
-   * `s | SunFlag | sunflag` - SunFlag (Turns the sun sensor on)
-   * `f | Flag | flag` - Flag (Turns the sun sensor off)
-   * `su | StepUp | stepup` - StepUp (80-bit only simulates the thumbwheel)
-   * `sd | StepDown | stepdown` - StepDown (80-bit only simulates the thumbwheel)
-   * `fav | Favorite | favorite` - Favorite (80-bit only on motors that support it)
-   * `stop | Stop` - Stop (80-bit only on motors that support it)
-* `repeat` - Optional number of repeats to be send by default ESPSomfy RTS sends 1 repeat for a total of 2 commands sent
-* `stepSize` - Optional number between 1-127 to indicate the size of the step command (80-bit only on motors that support it)
-
-`GET /shadeCommand?shadeId=1&command=up` - Moves the shade to the full open position
-`GET /shadeCommand?shadeId=1&target=50` - Moves the shade to 50% closed
-`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - Opens the shade memory so it can memorize a remote.
-
-If you are including the command structure in the body of the request
+`GET /shadeCommand?shadeId=1&command=up` - opens the shade fully.
+`GET /shadeCommand?shadeId=1&target=50` - moves the shade to 50%.
+`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - holds Prog long enough for the motor to learn a remote.
 
 <details>
 <summary>Examples of JSON request payload</summary>
 
 ```json
 {
-  "shadeId":1,
-  "command":"up",
+  "shadeId": 1,
+  "command": "up",
   "repeat": 2
 }
 ```
 or...
 ```json
 {
-  "shadeId":1,
-  "target":"35"
+  "shadeId": 1,
+  "target": 35
 }
 ```
 
@@ -289,485 +194,264 @@ or...
 ### Returns
 JSON
 
-The target shade object
-
-## GET /shades
-Returns a reference to all the configured shades
-
-### Parameters
-None
-
-### Returns
-JSON
-
-An array of shade reference objects
-
-* `shadeType` - The type of shade that is referenced
-   * `0` - Roller Shade
-   * `1` - Blind
-   * `2` - Drapery
-   * `3` - Awning
-   * `4` - Shutter
-* `tiltType` - The type of tilt mechanism associated with the motor
-   * `0` - None
-   * `1` - Separate tilt motor
-   * `2` - Integrated tilt mechanism
-   * `3` - Tilt only
-* `myPos` - The percentage position for the favorite (-1 is not set)
-* `myTiltPos` - The percentage position for the favorite tilt setting (-1 is not set)
-* `position` - The current lift position for the shade
-* `tiltPosition` - The current tilt position for the slats
-* `direction` - The direction that the shade is moving
-   * `-1` - Shade is moving up
-   * `0` - Shade is at rest
-   * `1` - Shade is moving down
-* `tiltDirection` - The direction that the slats are moving
-   * `-1` - Slats are opening
-   * `0` - Slats are at rest
-   * `1` - Slats are closing
-* `flags` - Bitmask for the sensor flags
-   * `0x01` - Sun sensor is on
-   * `0x04` - Sensor is in demo mode
-   * `0x10` - It is windy
-   * `0x20` - It is sunny
-* `inGroup` - Indicates whether the shade is a member of any group (true means that it is)
-* `proto` - The protocol assigned to the motor
-   * `0` - RTS
-   * `1` - RTW
-   * `2` - RTV
-* `target` - The target lift position for the shade [0-100].  If the shade is moving this will indicate where it is destined to stop.  If it is stopped this will be equal to the position.
-* `tiltTarget` - The target tilt position for the slats [0-100]. This is the position were the slats will end up when all movement is complete.
-* `linkedRemotes` - An array of linked remotes associated with the shade.
+A reference to the shade: its id, name, address and settings. It doesn't hold the position: the command has only been queued when the reply goes out. Follow the movement on the socket or over MQTT.
 
 <details>
-<summary>Example Return</summary>
+<summary>Return Example</summary>
 
 ```json
-[
-  {
-    "shadeId": 1,
-    "name": "My Awning",
-    "remoteAddress": 515021,
-    "upTime": 10000,
-    "downTime": 10000,
-    "paired": true,
-    "lastRollingCode": 25,
-    "position": 0,
-    "tiltPosition": 0,
-    "tiltDirection": 0,
-    "tiltTime": 7000,
-    "stepSize": 100,
-    "tiltTarget": 0,
-    "target": 0,
-    "myPos": 38,
-    "myTiltPos": -1,
-    "direction": 0,
-    "tiltType": 0,
-    "shadeType": 3,
-    "bitLength": 56,
-    "proto": 0,
-    "flags": 0,
-    "flipCommands": false,
-    "flipPosition": false,
-    "inGroup": true,
-    "linkedRemotes": [
-      {
-        "remoteAddress": 4886592,
-        "lastRollingCode": 1054
-      }
-    ]
-  },
-  {
-    "shadeId": 2,
-    "name": "My Blind",
-    "remoteAddress": 515022,
-    "upTime": 10000,
-    "downTime": 10000,
-    "paired": true,
-    "lastRollingCode": 44,
-    "position": 0,
-    "tiltPosition": 0,
-    "tiltDirection": 0,
-    "tiltTime": 7000,
-    "stepSize": 100,
-    "tiltTarget": 0,
-    "target": 0,
-    "myPos": 63,
-    "myTiltPos": 84,
-    "direction": 0,
-    "tiltType": 2,
-    "shadeType": 1,
-    "bitLength": 56,
-    "proto": 0,
-    "flags": 0,
-    "flipCommands": false,
-    "flipPosition": false,
-    "inGroup": true,
-    "linkedRemotes": [
-      {
-        "remoteAddress": 4886593,
-        "lastRollingCode": 1357
-      }
-    ]
-  },
-  {
-    "shadeId": 3,
-    "name": "My Shutter",
-    "remoteAddress": 515024,
-    "upTime": 10000,
-    "downTime": 10000,
-    "paired": true,
-    "lastRollingCode": 13,
-    "position": 0,
-    "tiltPosition": 0,
-    "tiltDirection": 0,
-    "tiltTime": 7000,
-    "stepSize": 100,
-    "tiltTarget": 0,
-    "target": 0,
-    "myPos": -1,
-    "myTiltPos": -1,
-    "direction": 0,
-    "tiltType": 0,
-    "shadeType": 4,
-    "bitLength": 56,
-    "proto": 0,
-    "flags": 0,
-    "flipCommands": false,
-    "flipPosition": false,
-    "inGroup": true,
-    "linkedRemotes": [
-      {
-        "remoteAddress": 4886594,
-        "lastRollingCode": 1315
-      }
-    ]
-  },
-  {
-    "shadeId": 4,
-    "name": "My Shade",
-    "remoteAddress": 515025,
-    "upTime": 10000,
-    "downTime": 10000,
-    "paired": true,
-    "lastRollingCode": 4,
-    "position": 32,
-    "tiltPosition": 0,
-    "tiltDirection": 0,
-    "tiltTime": 7000,
-    "stepSize": 100,
-    "tiltTarget": 0,
-    "target": 32,
-    "myPos": -1,
-    "myTiltPos": -1,
-    "direction": 0,
-    "tiltType": 0,
-    "shadeType": 0,
-    "bitLength": 56,
-    "proto": 0,
-    "flags": 0,
-    "flipCommands": false,
-    "flipPosition": false,
-    "inGroup": false,
-    "linkedRemotes": [
-      {
-        "remoteAddress": 4886595,
-        "lastRollingCode": 14415
-      }
-    ]
-  }
-]
+{
+  "shadeId": 1,
+  "roomId": 0,
+  "name": "My Awning",
+  "remoteAddress": 515021,
+  "paired": true,
+  "shadeType": 3,
+  "flipCommands": false,
+  "flipPosition": false,
+  "bitLength": 56,
+  "proto": 0,
+  "flags": 0,
+  "sunSensor": false,
+  "hasLight": false,
+  "repeats": 1
+}
 ```
 
 </details>
+
+### Errors
+* `500` - no `shadeId` was sent, or no shade has that id.
+* `503` - the device's command queue or the radio is full, or the radio is paused (during a frequency scan, for example). Send it again a moment later.
+
+## GET|PUT|POST /groupCommand
+Sends a command to a group, as the group's own remote. Every shade in the group that has the group linked as a remote acts on it.
+
+### Parameters
+* `groupId` - required, the group's id [1-16].
+* `command` - the command to send, from the list under `/shadeCommand`. Left out, My is sent.
+* `repeat` - optional, as for `/shadeCommand`.
+* `stepSize` - optional, as for `/shadeCommand`.
+
+`GET /groupCommand?groupId=1&command=up` - opens every shade in the group.
+`GET /groupCommand?groupId=1&command=my` - stops the group's moving shades, and sends the stationary ones to their favorite position.
+
+### Returns
+JSON reference to the group, with its id, name, address, rolling code and settings. The errors are those of `/shadeCommand`.
 
 ## GET|PUT|POST /tiltCommand
-Tilts the slats for a blind
+Tilts the slats of a shade that has tilt.
 
 ### Parameters
-* `shadeId` - The id of the shade to send the command to [1-32].
-* `command` - Optional tilt command to send to the shade.  You must supply the target or the command.
-   * `m | My | my` - My
-   * `u | Up | up` - Up
-   * `d | Down | down` - Down
-   * `su | StepUp | stepup` - StepUp (80-bit only simulates the thumbwheel)
-   * `sd | StepDown | stepdown` - StepDown (80-bit only simulates the thumbwheel)
-* `target` - Optional target for the slat position [0-100].
-* `repeat` - The number of repeats to send for the shade. ESPSomfy RTS sends 1 frame plus 1 repeat for a total of 2 frames.
+* `shadeId` - required, the shade's id [1-32].
+* `command` - the tilt command to send. Send this or `target`.
+   * `m | My` - My
+   * `u | Up` - Up
+   * `d | Down` - Down
+   * `su | StepUp` - StepUp (80-bit only, as the thumbwheel)
+   * `sd | StepDown` - StepDown (80-bit only, as the thumbwheel)
+* `target` - the slat position to move to, 0-100. Used only when `command` isn't sent.
 
-`GET /tiltCommand?shadeId=1&command=up` - Tilts the slats open.
-`GET /tiltCommand?shadeId=1&command=my` - Moves the slats to the favorite position if stationary or stops the movement if moving.
-`GET /tiltCommand?shadeId=1&target=35` - Moves the slats to 35%.
-
-### Returns
-JSON reference to the group
-
-## GET|PUT|POST /setPostions
-Sets the recorded position of the motor without moving the motor.  This is handy for situations where other sensors are used to identify the final position of the motor.  For instance, if you have a tilt sensor on a garage door or a magnetic sensor on a gate you can use this to tell ESPSomfy RTS that the position is closed or open depending on the sensor status.
-
-### Parameters
-* `shadeId` - The id of the shade to set the position for [1-32].
-* `position` - Optional lift position from 0-100%.
-* `tiltPosition` - Optional tilt position from 0-100%.
-
-`GET /setPositions?shadeId=1&position=50` - Sets the lift position to 50%.
-`GET /setPositions?shadeId=1&liftPosition=50` - Sets the lift position to 50%.
-
-You can also send this information as a json payload.
-<details>
-Example of a json payload where you can omit either the position or tiltPosition values
-```json
-{
-   "shadeId": 1,
-   "position": 50,
-   "tiltPosition": 100
-}
-```
-</details>
-
+`GET /tiltCommand?shadeId=1&command=up` - opens the slats.
+`GET /tiltCommand?shadeId=1&command=my` - moves the slats to their favorite position, or stops them when they are moving.
+`GET /tiltCommand?shadeId=1&target=35` - moves the slats to 35%.
 
 ### Returns
-JSON reference to the shade
+JSON reference to the shade, as for `/shadeCommand`, with the same errors.
 
-## GET|PUT|POST /setSensor
-Sends a sensor frame to the motor.  These can be sent for either a shade or a group to simulate either an Eolis or Sunis sensor.  You can create your own wind or sun sensors and have the motor act on these.  See the documentation for the Sunis Sun/Wind sensor.
+## What became of the other routes
+These routes were removed in 4.0.0. Here is where to find what they did.
 
-For most motors if you tell it that it is windy it will retract for at least 2 minutes after the first calm signal is sent.  If you tell the motor that it is sunny it will extend the shade 2 minutes after receiving this signal and retract 20 minutes after the sunny condition is cleared.  This works in conjunction with the sun flag setting on the motor.  So it will only retract and extend when the sun flag is activated.
+| Removed route | Use instead |
+|---|---|
+| `/controller`, `/discovery`, `/shades`, `/groups` | the socket's sync, which sends every shade and group when it connects, then events as they change. MQTT has the state too, under `shades/<id>/` and `groups/<id>/`. For device info, `/loginContext`. |
+| `/setPositions` | the socket's `setPositions` op, or MQTT `shades/<id>/position/set` and `tiltPosition/set` |
+| `/setSensor` | the socket's `setSensor` op, or MQTT `shades/<id>/sunny/set`, `windy/set` (and the same under `groups/<id>/`) |
+| `/repeatCommand`, `/setMyPosition`, `/unpairShade`, `/setRollingCode`, `/sendRemoteCommand` | the socket ops of the same name |
+| shade, group and room edits, and every settings route | the socket, as the web page does |
+| the GitHub update routes | download the release yourself and upload it, see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS) |
 
-This works for either groups or shades depending on whether you send the group id or the shade id.
+# Socket (protocol 2)
+The web page and the Home Assistant integration do everything over one websocket at `ws://<ip>/ws`, on port 80. When it connects, the device sends a description of the protocol (the schema), then every room, shade and group, then events as anything changes: a shade moving, a remote being pressed, a setting being saved. A client sends ops (`shadeCommand`, `setPositions`, `setSensor`, `saveShade`, `getSettings`, and so on) and gets one reply to each.
 
-### Parameters
-* `shadeId` - The id of the shade to set the sunny or windy attributes [1-32].
-* `groupId` - The id of the group to set the sunny or windy attributes [1-16].
-* `sunny` - 1 for sunny 0 for not sunny.
-* `windy` - 1 for windy 0 for calm.
+Every message is one JSON object:
 
-`GET /setSensor?shadeId=1&windy=1` - Tells the shade that there is a windy condition.
-`GET /setSensor?groupId=1&windy=1` - Tells a group that there is a windy condition.
-`GET /setSensor?shadeId=1&windy=0&sunny=1` - Tells the shade that it is sunny and calm.
-`GET /setSensor?groupId=1&windy=0&sunny=1` - Tells a group that it is sunny and calm.
-
-
-You can also send this information as a json payload.
-<details>
-Example of a json payload send either a groupId or a shadeId.  Either or both sunny and windy values can be sent.
-
-The example below tells the motor that it is sunny and calm so act accordingly.
 ```json
-{
-   "shadeId": 1,
-   "windy": 0,
-   "sunny": 1
-}
+{"v":2,"t":16,"id":17,"d":{"s":3,"p":40}}
 ```
-The example below tells the group members that it is sunny and calm so act accordingly.
-```json
-{
-   "groupId": 1,
-   "windy": 0,
-   "sunny": 1
-}
-```
-</details>
 
+`t` is the message type, `id` pairs an op with its reply, and the keys in `d` are short names from a dictionary the device sends in the schema. Under Secured, add the token: `ws://<ip>/ws?apikey=<token>`. At most 5 clients can be connected at once.
 
-### Returns
-JSON reference to the shade or group
+The full description, with the connect sequence, every op and event, and the error codes, is in [PROTOCOL.md](https://github.com/cjkas/ESPSomfy-RTS/blob/main/docs/PROTOCOL.md). For a working client to read or borrow from, see `proto.py` in the [Home Assistant integration](https://github.com/cjkas/ESPSomfy-RTS-HA/blob/main/custom_components/espsomfy_rts/proto.py).
 
+For a simple script that only sends commands, the [HTTP routes](#http-routes) are easier. Use the socket when you need live state, or anything the HTTP routes don't do.
 
+# Finding devices on the network
+ESPSomfy RTS announces itself over mDNS as `_espsomfy_rts._tcp` on port 80, with these TXT entries:
+
+* `serverId` - the device's id, as in `/loginContext`
+* `model` - `ESPSomfyRTS`
+* `version` - the firmware version
+* `path` - the socket's path, `/ws`
+
+This is what Home Assistant uses to find new devices. With **Broadcast UPnP over SSDP** turned on in the settings, the device also answers SSDP, and shows up in Windows' Network view.
 
 # MQTT
-ESPSomfy-RTS publishes attributes to your MQTT broker and subscribes to topics that allow you to control the shades.  To enable your broker connect it in the configuration pages under MQTT.  This will begin reporting the shade status to your broker under the topic you assigned.
+ESPSomfy RTS publishes its shades and groups to your MQTT broker, and subscribes to topics that control them. Set up the broker under Settings, Network, MQTT. The connection is plain MQTT: choosing `MQTTS` doesn't encrypt it. Every topic below sits under the **Root Topic** you set there.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/b6c578ef-2d55-4d3a-b259-054ac99ef185)
 
 ## Published Topics
-ESPSomfy RTS publishes information related to the configured shades and groups in a hierarchical tree of topics.  All ESPSomfy RTS topics are published to a root topic that you set in the configuration.  At startup all topics are published but ESPSomfy RTS will only publish topic data when there is a change so you can subscribe to the topic and receive real time updates.  While there is a complete list of the available topics below, you should use a tool such as MQTT Explorer when developing with MQTT.  This will save you countless hours of trial and error.
+Once connected, the device publishes every topic, then publishes a topic again only when its value changes, so you can subscribe and get updates as they happen. Most are retained. A tool such as MQTT Explorer saves a lot of guessing while you work with these.
 
-### \[root topic\]/status
-Last will and Testament for the MQTT client.  This will be `online` when the ESPSomfy RTS device is attached and `offline` when disconnected.
+### Device
+| Topic | Payload |
+|---|---|
+| `[root topic]/status` | `online` while the device is connected, `offline` when it isn't (the last will) |
+| `[root topic]/ipAddress` | the device's IP address |
+| `[root topic]/host` | the device's hostname |
+| `[root topic]/firmware` | the firmware version |
+| `[root topic]/serverId` | derived from the ESP32's chip id, this identifies the device |
+| `[root topic]/mac` | the network adapter's MAC address (not retained) |
+| `[root topic]/shades` | the ids of the configured shades, as a JSON array: `[1,2,4]` |
+| `[root topic]/groups` | the ids of the configured groups, as a JSON array |
 
-### \[root topic\]/mac
-The MAC address for the network adapter in the ESPSomfy RTS device.
+### Shades
+Under `[root topic]/shades/[shadeId]/`:
 
-### \[root topic\]/ipAddress
-The ip address assigned to the ESPSomfy RTS device.
+| Topic | Payload |
+|---|---|
+| `shadeId` | the shade's id |
+| `name` | the shade's name |
+| `remoteAddress` | the address ESPSomfy RTS sends from for this shade |
+| `shadeType` | the type of shade, see below |
+| `tiltType` | the type of tilt, see below |
+| `flags` | the sensor flags, see below |
+| `flipCommands` | `true` when up and down are swapped |
+| `flipPosition` | `true` when 100% means open rather than closed |
+| `position` | the lift position, 0-100 |
+| `target` | the lift position the shade is moving to. When it has stopped, this equals `position`. |
+| `direction` | `-1` moving up, `0` stopped, `1` moving down |
+| `tiltPosition` | the slat position, 0-100 |
+| `tiltTarget` | the slat position the slats are moving to |
+| `tiltDirection` | `-1` opening, `0` stopped, `1` closing |
+| `mypos` | the favorite lift position, `-1` when none is set |
+| `myTiltPos` | the favorite slat position, `-1` when none is set |
+| `lastRollingCode` | the rolling code of the last command ESPSomfy RTS sent (not retained) |
+| `sunFlag` | `1` when the sun sensor is turned on, `0` when it is off (not retained) |
+| `sunny` | `1` when the motor was told it is sunny, `0` when not (not retained) |
+| `windy` | `1` when the motor was told it is windy, `0` when calm (not retained) |
 
-### \[root topic\]/host
-The hostname assigned to the ESPSomfy RTS device.
+Positions count from open: 0 is open and 100 is closed, unless `flipPosition` is set.
 
-### \[root topic\]/firmware
-The current firmware version loaded onto the ESPSomfy RTS device.
+`shadeType`:
+* `0` = Roller Shade
+* `1` = Blind
+* `2` = Drapery (left)
+* `3` = Awning
+* `4` = Shutter
+* `5` = Garage (1-button)
+* `6` = Garage (3-button)
+* `7` = Drapery (right)
+* `8` = Drapery (center)
+* `9` = Dry Contact (1-button)
+* `10` = Dry Contact (2-button)
+* `11` = Gate (left)
+* `12` = Gate (center)
+* `13` = Gate (right)
+* `14` = Gate (1-button left)
+* `15` = Gate (1-button center)
+* `16` = Gate (1-button right)
 
-### \[root topic\]/serverId
-Derived from the chip id in the ESP32 this uniquely identifies the ESP32 device.
+`tiltType`:
+* `0` = None
+* `1` = Tilt Motor
+* `2` = Integrated
+* `3` = Tilt Only
+* `4` = Euro Tilt
 
-### \[root topic\]/shades/\[shadeId\]/shadeId
-The shade id
+`flags`, a bitmask:
+* `0x01` - the sun sensor is turned on
+* `0x02` - the shade has a sun sensor
+* `0x04` - demo mode
+* `0x08` - the shade has a light
+* `0x10` - windy
+* `0x20` - sunny
+* `0x40` - the light is on
 
-### \[root topic\]/shades/\[shadeId\]/name
-The name set for the shade
+### Groups
+Under `[root topic]/groups/[groupId]/`:
 
-### \[root topic\]/shades/\[shadeId\]/remoteAddress
-The address assigned to the shade
+| Topic | Payload |
+|---|---|
+| `groupId` | the group's id |
+| `name` | the group's name |
+| `remoteAddress` | the address ESPSomfy RTS sends from for this group |
+| `groupType` | always `0` |
+| `flags` | the sensor flags, as for a shade |
+| `flipCommands` | `true` when up and down are swapped |
+| `direction` | `-1` when its shades are moving up, `0` stopped, `1` moving down |
+| `lastRollingCode` | the rolling code of the last command ESPSomfy RTS sent |
+| `sunSensor` | `true` when at least one of its shades has a sun sensor |
+| `sunFlag` | `1` when the sun sensor is turned on for at least one of its shades (not retained) |
+| `sunny` | `1` when the group was told it is sunny (not retained) |
+| `windy` | `1` when the group was told it is windy (not retained) |
 
-### \[root topic\]/shades/\[shadeId\]/shadeType
-The shade type assigned to the shade
-* 0 = Roller Shade
-* 1 = Blind
-* 2 = Left pull drapery
-* 3 = Awning
-* 4 = Shutter
-* 5 = Garage (1-button)
-* 6 = Garage (3-button)
-* 7 = Right pull drapery
-* 8 = Center pull drapery
-* 9 = Dry Contact
+### Rooms
+Under `[root topic]/rooms/[roomId]/`, published when a room is added or saved:
 
-### \[root topic\]/shades/\[shadeId\]/tiltType
-The tilt type if the shade type is blind
-* 0 = None
-* 1 = Tilt Motor
-* 2 = Integrated Tilt
-* 3 = Tilt Only
+| Topic | Payload |
+|---|---|
+| `roomId` | the room's id |
+| `name` | the room's name |
+| `sortOrder` | the room's place in the list |
 
-### \[root topic\]/shades/\[shadeId\]/flipCommands
-Indicates whether up is down and down is up.  Valid values are true or false
-
-### \[root topic\]/shades/\[shadeId\]/flipPosition
-Indicates whether 100% is open or closed.  Valid values are true or false
-
-### \[root topic\]/shades/\[shadeId\]/position
-The current lift position in percentage of the motor.
-
-### \[root topic\]/shades/\[shadeId\]/tiltPosition
-The current tilt position in percentage of the motor.
-
-### \[root topic\]/shades/\[shadeId\]/direction
-The current direction of the motor movement.  This will be one of the following values
--1 = The shade is moving up
-0 = The shade is stopped
-1 = The shade is moving down
-
-### \[root topic\]/shades/\[shadeId\]/target
-The lift position that the shade is seeking
-
-### \[root topic\]/shades/\[shadeId\]/tiltTarget
-The tilt position that the shade is seeking
-
-### \[root topic\]/shades/\[shadeId\]/lastRollingCode
-The last rolling code that was used to send the last command from ESPSomfy RTS
-
-### \[root topic\]/shades/\[shadeId\]/mypos
-The current favorite lift position. -1 is unset
-
-### \[root topic\]/shades/\[shadeId\]/myTiltPos
-The current favorite tilt position. -1 is unset
-
-### \[root topic\]/shades/\[shadeId\]/sunSensor
-Indicates the existence of a sun sensor.  Valid values are true or false
-
-### \[root topic\]/shades/\[shadeId\]/sunFlag
-Indicates whether the sun sensor is enabled or not.  Valid values are 0 or 1
-
-### \[root topic\]/shades/\[shadeId\]/sunny
-Indicates whether the shade thinks it is sunny or not.  Valid values are 0 or 1
-
-### \[root topic\]/shades/\[shadeId\]/windy
-Indicates whether the shade thinks it is windy or calm.  Valid values are 0 or 1
-
-### \[root topic\]/groups/\[groupId\]/groupId
-The group id
-
-### \[root topic\]/groups/\[groupId\]/name
-The name set for the group
-
-### \[root topic\]/groups/\[groupId\]/remoteAddress
-The address assigned to the group
-
-### \[root topic\]/groups/\[groupId\]/direction
-The current direction of the member motor movement.  This will be one of the following values
--1 = The shades are moving up
-0 = The shade are stopped
-1 = The shades are moving down
-
-### \[root topic\]/groups/\[groupId\]/lastRollingCode
-The last rolling code that was used to send the last command from ESPSomfy RTS
-
-### \[root topic\]/groups/\[groupId\]/sunSensor
-Indicates the existence of a sun sensor for at least one member of the group.  Valid values are true or false
-
-### \[root topic\]/groups/\[groupId\]/sunFlag
-Indicates whether the sun sensor is enabled or not for at least one member of the group.  Valid values are 0 or 1
-
-### \[root topic\]/groups/\[groupId\]/sunny
-Indicates whether the group thinks it is sunny or not.  Valid values are 0 or 1
-
-### \[root topic\]/groups/\[groupId\]/windy
-The whether the group thinks it is windy or calm.  Valid values are 0 or 1
+When a shade, group or room is deleted, its retained topics are cleared.
 
 ## Subscribed Topics
-ESPSomfy RTS subscribes to topics on your MQTT broker.  These topics are responded to immediately so please do not set a retain flag or a QoS greater than 0 for these.  If you do, when ESPSomfy RTS connects to the broker it will send these commands again and just booh.  Also, do not publish to topics that are published by ESPSomfy RTS.  These topics should be read only in that you should only subscribe to those topics.  Publishing data to those topics will have you pulling your hair out.
+ESPSomfy RTS acts on these as soon as they arrive. Publish them **without the retain flag**, and with QoS 0: a retained command is sent to the device again every time it connects to the broker, so your shades would move after every reboot. Don't publish to the topics ESPSomfy RTS publishes either; subscribe to them only.
 
-### \[root topic\]/shades/\[shadeId\]/direction/set
-Moves the shade in the direction of the numeric payload.  This can be 0 for stop or toggle, 1 for down, and -1 for up.
+Payloads are numbers. A value out of range is ignored.
 
-To move the shade up, down, or stop set the `{root topic}/shades/{shadeId}/directon/set` topic to -1 for up 0 for stop or 1 for down.  This will begin moving the shade in the specified direction or stop the shade if you set it to 0.  
+### Shades
+| Topic | Payload |
+|---|---|
+| `[root topic]/shades/[shadeId]/direction/set` | `-1` up, `1` down, `0` My: stops a moving shade, or sends a stationary one to its favorite position |
+| `[root topic]/shades/[shadeId]/target/set` | moves the shade to this position, 0-100 |
+| `[root topic]/shades/[shadeId]/tiltTarget/set` | moves the slats to this position, 0-100 |
+| `[root topic]/shades/[shadeId]/mypos/set` | sets the favorite lift position, 0-100. Sending the current favorite clears it. |
+| `[root topic]/shades/[shadeId]/myTiltPos/set` | sets the favorite slat position, 0-100. Sending the current favorite clears it. |
+| `[root topic]/shades/[shadeId]/position/set` | sets where the shade is thought to be, 0-100, without moving it. Handy when another sensor (a tilt sensor on a garage door, a reed switch on a gate) knows the real position. |
+| `[root topic]/shades/[shadeId]/tiltPosition/set` | the same for the slats |
+| `[root topic]/shades/[shadeId]/sunFlag/set` | `1` turns the sun sensor on, `0` turns it off |
+| `[root topic]/shades/[shadeId]/sunny/set` | `1` tells the motor it is sunny, `0` not sunny |
+| `[root topic]/shades/[shadeId]/windy/set` | `1` tells the motor it is windy, `0` calm |
 
-### \[root topic\]/shades/\[shadeId\]/target/set
-Moves a shade to the position of the numeric payload from 0 to 100 percent where 0 equals fully open and 100 equal fully closed.
+### Groups
+| Topic | Payload |
+|---|---|
+| `[root topic]/groups/[groupId]/direction/set` | `-1` up, `1` down, `0` My |
+| `[root topic]/groups/[groupId]/sunFlag/set` | `1` turns the sun sensor on, `0` turns it off |
+| `[root topic]/groups/[groupId]/sunny/set` | `1` tells the group's motors it is sunny, `0` not sunny |
+| `[root topic]/groups/[groupId]/windy/set` | `1` tells the group's motors it is windy, `0` calm |
 
-### \[root topic\]/shades/\[shadeId\]/tiltTarget/set
-Moves a shade tilt to the position of the numeric payload from 0 to 100 percent where 0 equals fully open and 100 equal fully closed.
-
-### \[root topic\]/shades/\[shadeId\]/mypos/set
-Sets the my position for the shade in percentage from 0-100 or clears the my position if you set the value to the current mypos.
-
-### \[root topic\]/shades/\[shadeId\]/myTiltPos/set
-Sets the my position for the shade tilt if the shade has a tilt type from 0-100 or clears the my position for the tilt if you set the value to the current myTiltPos.
-
-### \[root topic\]/shades/\[shadeId\]/position/set
-Sets the current position of the shade.  This will not move the motor it only sets the current synchronized position.
-
-### \[root topic\]/shades/\[shadeId\]/tiltPosition/set
-Sets the current tilt position of the shade.  This will not move the motor it only sets the current synchronized position.
-
-### \[root topic\]/shades/\[shadeId\]/sunFlag/set
-Turns the sun flag on or off for the shade.  A value of 1 turns on the sun sensor and a value of 0 turns it off.
-
-### \[root topic\]/shades/\[shadeId\]/sunny/set
-Sets the motor sensor status to sunny or not sunny.  A value of 1 sets it to sunny and 0 to not sunny.
-
-### \[root topic\]/shades/\[shadeId\]/windy/set
-Sets the motor sensor status to windy or calm.  A value of 1 sets it to windy and 0 to calm.
-
-### \[root topic\]/groups/\[groupId\]/direction/set
-Moves the members of the group in the direction of the numeric payload.  This can be 0 for stop or toggle, 1 for down, and -1 for up.
-
-To move the shade up, down, or stop set the `/{root topic}/groups/{groupId}/directon/set` topic to -1 for up 0 for stop or 1 for down.  This will begin moving the group members in the specified direction or stop the group if you set it to 0.  
-
-### \[root topic\]/groups/\[groupId\]/sunFlag/set
-Turns the sun flag on or off for the group.  A value of 1 turns on the sun sensor and 0 turns it off.
-
-### \[root topic\]/groups/\[groupId\]/sunny/set
-Sets the member motor sensors status to sunny or not sunny.  A value of 1 sets them to sunny and 0 to not sunny.
-
-### \[root topic\]/groups/\[groupId\]/windy/set
-Sets the member motor sensors status to windy or calm.  A value of 1 sets them to windy and 0 to calm.
-
+### Sun and wind
+`sunny/set` and `windy/set` send the frames a Somfy Sunis or Eolis sensor would, so you can build your own sun or wind sensor and have the motors act on it. Most motors retract when told it is windy, and stay retracted until at least 2 minutes after the first calm message. When told it is sunny they extend after 2 minutes, and retract 20 minutes after it stops being sunny. They do this only while the sun flag is on.
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/a63ea9cd-db7a-4e28-bf23-06df5f0ced9f)
 
-# MQTT Auto Discovery
-ESPSomfy RTS also supports MQTT auto discovery.  However, if you are using Home Assistant I suggest you use the plugin.  The plugin has many more features including sensor sensor support.  For other platforms that support MQTT auto discovery you may find this option gets you going quickly.
+# MQTT Discovery
+ESPSomfy RTS can also publish MQTT discovery messages, so platforms that understand them (Home Assistant's MQTT integration among them) add your shades on their own. If you use Home Assistant, the [integration](#home-assistant) does more, including groups, sun and wind sensors, and events, so prefer it. Discovery is a quick start for other platforms.
 
-To set up auto discovery, navigate to the Network section and select Publish Discovery.  Then provide the root discovery topic in the field provided.
+To turn it on, tick **Publish Discovery** under Settings, Network, MQTT, and fill in the **Discovery Topic** (`homeassistant` for Home Assistant).
 
 ![image](https://github.com/rstrouse/ESPSomfy-RTS/assets/47839015/d7493eb9-db0a-4504-a4b6-db9f4a794030)
 
+Each shade is published to `[discovery topic]/cover/[shadeId]/config` as a cover, with its position and tilt. A dry contact is published to `[discovery topic]/switch/[shadeId]/config` as a switch. Groups aren't published. Deleting a shade clears its message, but turning discovery off leaves the messages on the broker: clear them there if you no longer want them.
 
 # Home Assistant
-So now we are down to the real reason for all this.  I want my shades in Home Assistant.  So if you are a user of Home Assist run on over to this repo and install it with HACS.
+The [ESPSomfy RTS Home Assistant integration](https://github.com/cjkas/ESPSomfy-RTS-HA) gives you covers for your shades and groups, sun and wind sensors, and events for every remote press. Install it from HACS as a custom repository, `https://github.com/cjkas/ESPSomfy-RTS-HA`. Home Assistant then finds your devices on its own, under Settings, Devices & Services.
 
-[Home Assistant ESPSomfy-RTS interface](https://github.com/rstrouse/ESPSomfy-RTS-HA)
-
+* Firmware 4.0.0 and later needs **version 3.0.0 or later** of the integration. It still works with older firmware.
+* Under Secured, Home Assistant asks for the PIN or the username and password when you add the device, and logs in again when needed.
+* The integration's update entity shows the installed firmware version. It can no longer install updates: see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS).
