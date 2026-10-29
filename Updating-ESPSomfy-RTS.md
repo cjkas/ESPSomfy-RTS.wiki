@@ -1,9 +1,15 @@
 After the initial onboarding installation of the firmware and application software has been accomplished you can simply update your device to the latest version using the update function built into the software.  There is no need to connect it up to a USB cable or even remove it from its current location.  ESPSomfy RTS has a built in over-the-air (OTA) update process.  To begin updating your device, navigate to the System section and select the Firmware tab.
 
+> **Updating from 3.x to 4.0.0?** An update from the 3.x web UI fails. Take a backup, flash 4.0.0 over USB and restore the backup: see [From 3.x to 4.0.0](https://github.com/cjkas/ESPSomfy-RTS/wiki/Installing-the-Firmware#from-3x-to-400-flash-over-usb).
+>
+> **From 4.0.0 the Github Update Method is gone.** Use the Local Update Method below.
+
 # Update Options
 You have a couple of options when it comes to updating your ESPSomfy RTS device using the OTA (over-the-air) functions.  First, as of v2.2.0 you can update directly from this github repository using the Github Update Method.  That is if you have outbound internet access from your ESPSomfy RTS device.  The second option is to locally upload each of the partitions separately using the local update method.
 
 # Github Update Method
+Only v2.2.0 to v3.x have this. 4.0.0 removed it.
+
 Updating your device using the github update function could not make this task any easier. Once you begin the update simply let ESPSomfy RTS complete its download and update of the ESP32.  Follow the directions below to perform a Github update.
 
 ## Select a Version

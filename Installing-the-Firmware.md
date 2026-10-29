@@ -14,6 +14,7 @@ If you have a Wrover or similar series chip then the `SomfyController.onboard.es
 | ESP32S2 | SomfyController.onboard.esp32s2.bin.zip | Last built for v2.4.7. Releases from v3.0.0 have no S2 file |
 | ESP32S3 | SomfyController.onboard.esp32s3.bin.zip | All s3 versions with 4 or 8mb of flash |
 | ESP32C3 | SomfyController.onboard.esp32c3.bin.zip | v3.1.0 to v4.0.0.beta have no C3 file. From v4.0.0, chip revision v0.3 or later only. esptool prints the revision when it connects, e.g. `Chip is ESP32-C3 (QFN32) (revision v0.4)`. An older C3 stays on v3.0.x |
+| ESP32C5 | SomfyController.onboard.esp32c5.bin.zip | From v4.0.0, not tested on hardware yet. Like the C6, it has one app slot, so it is updated over USB with this file, not with Update Firmware in the web UI. This file also replaces the configuration: take a backup first and restore it afterwards |
 | ESP32C6 | SomfyController.onboard.esp32c6.bin.zip | From v3.0.10. It has one app slot, so it is updated over USB with this file, not with Update Firmware in the web UI. This file also replaces the configuration: take a backup first and restore it afterwards |
 
 Next connect your ESPSomfy RTS device to your computer with a USB data cable.  You must use a data cable and not a charge only cable.  You will not be able to tell these apart and if you are having issues communicating with the device, it is likely that you have a charge only cable.  Dig through that big box of cables that everyone has for another one and give it a try.
@@ -113,6 +114,19 @@ The good news is that it will give you some innocuous message about how the port
 Once you have completed compiling and uploading the sketch you are done with the arduous part.  Hopefully you have not spent all your F-Bombs on this process and have some left for bombing other targets.  I am seeking easier ways so if you have a suggestion feel free to open an issue describing it.
 
 # Firmware Updates
+
+## From 3.x to 4.0.0: flash over USB
+An update from a 3.x device's web UI to 4.0.0 fails: the 3.x web UI and the 4.0.0 firmware don't work with each other. Flash 4.0.0 over USB instead:
+
+1. Take a backup in the 3.x web UI (System -> Firmware -> Backup).
+2. Flash `SomfyController.onboard.<chip>.bin` from the 4.0.0 release's `.zip`, with any of the methods above. It holds the firmware, the web UI and an empty configuration.
+3. Connect the device to your network ([Configuring the Software](https://github.com/cjkas/ESPSomfy-RTS/wiki/Configuring-the-Software)), then restore the backup (System -> Firmware -> Restore).
+
+Before you flash, update the Home Assistant integration to v3.0.1 or later; older versions don't work with 4.0.0. The [4.0.0 release notes](https://github.com/cjkas/ESPSomfy-RTS/releases/tag/v4.0.0) list the other changes.
+
+From 4.0.0 on, ESP32, ESP32-S3 and ESP32-C3 devices update from the web UI again, as below. ESP32-C5 and ESP32-C6 devices are always updated over USB.
+
+## Updating from the web UI
 Each new release contains two files related to the firmware and can be uploaded without disconnecting the device or connecting it to USB.  Keep in mind that flashing with the onboarding process will likely clear your configuration so unless you are onboarding your ESPSomfy RTS do not reflash it with the onboarding procedure.
 
 To update your firmware to the latest version navigate to the releases section on this repository and download the `SomfyController.ino.esp32.bin` and `SomfyController.littlefs.bin` files that are contained with the release version.  Once you have downloaded them navigate to the System -> Firmware tab on the ESPSomfy RTS configuration page.  You should update the firmware first then the application.  
