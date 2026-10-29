@@ -30,6 +30,7 @@ Supported Ethernet Boards:
 * LILYGO T-Internet POE
 * Silicognition wESP32 (all versions)
 * Everything Smart EST-PoE-32
+* Waveshare ESP32-P4-WIFI6-POE-ETH (ESP32-P4, not tested on hardware yet)
 
 ***IMPORTANT:***  Always verify the settings for the board are correct. While I have pulled the information for the board settings from currently available information, manufacturers can change the spec sheets so incorrect Ethernet settings can actually destroy and ESP32.
 

@@ -33,7 +33,7 @@ ESPSomfy RTS supports roaming between access points in a mesh network as of v2.4
 By default roaming is enabled and should provide you with the most reliable Wifi connection on your mesh network but if you have a router setup that does not include mesh technologies or multiple access points or you are using AP binding on your router, simply uncheck the `Enable Roaming` checkbox and save the adapter.  This will stop ESPSomfy RTS from even looking for a different AP to connect to.
 
 ### Using Hardwired Ethernet
-Only the original ESP32 can drive a wired Ethernet chip, so only its firmware supports Ethernet.  The ESP32-S3, C3, C5 and C6 builds connect over WiFi.
+Only the original ESP32 and the ESP32-P4 can drive a wired Ethernet chip, so only their firmware supports Ethernet.  The ESP32-S3, C3, C5 and C6 builds connect over WiFi.  On the P4 the clock always comes in on GPIO 50, so its only Clock Mode is GPIO50 IN.
 
 If you have one of the hardwired ethernet ESP32 devices select the Use Ethernet checkbox.  This will change the screen to allow you to configure the Physical Hardware (PHY) for your Ethernet enabled ESP32 device.  Use care to ensure you have properly configured the hardware as many of those boards have no protections on the connection between the ESP32 microcontroller and the Ethernet chip.  You can damage the Ethernet chip with improper settings.
 

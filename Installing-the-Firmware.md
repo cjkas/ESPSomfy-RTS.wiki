@@ -8,12 +8,14 @@ The onboard files are named for the chip series, so `SomfyController.onboard.esp
 
 | Chip Series | Onboard File | Comments |
 | --- | --- | --- |
-| ESP32 | SomfyController.onboard.esp32.bin.zip | This includes chips marked as WROOM, WROVER, or devkit C or V1. Needs 4 MB of flash. The only chip with wired Ethernet support |
+| ESP32 | SomfyController.onboard.esp32.bin.zip | This includes chips marked as WROOM, WROVER, or devkit C or V1. Needs 4 MB of flash. Wired Ethernet support, like the ESP32-P4 |
 | ESP32S2 | SomfyController.onboard.esp32s2.bin.zip | Last built for v2.4.7. Releases from v3.0.0 have no S2 file |
 | ESP32S3 | SomfyController.onboard.esp32s3.bin.zip | Needs 8 MB of flash or more. The image doesn't fit an S3 board with 4 MB, such as many S3 Zero and Super Mini boards |
 | ESP32C3 | SomfyController.onboard.esp32c3.bin.zip | v3.1.0 to v4.0.0.beta have no C3 file. From v4.0.0, chip revision v0.3 or later only. esptool prints the revision when it connects, e.g. `Chip is ESP32-C3 (QFN32) (revision v0.4)`. An older C3 stays on v3.0.x |
 | ESP32C5 | SomfyController.onboard.esp32c5.bin.zip | From v4.0.0, not tested on hardware yet. Like the C6, it has one app slot, so it is updated over USB with this file, not with Update Firmware in the web UI. This file also replaces the configuration: take a backup first and restore it afterwards |
 | ESP32C6 | SomfyController.onboard.esp32c6.bin.zip | From v3.0.10. It has one app slot, so it is updated over USB with this file, not with Update Firmware in the web UI. This file also replaces the configuration: take a backup first and restore it afterwards |
+| ESP32P4 | SomfyController.onboard.esp32p4.bin.zip | From the release after v4.0.0, not tested on hardware yet. For chip revision v3.01 or later. esptool prints the revision when it connects, e.g. `Chip is ESP32-P4 (revision v3.1)`. Updates from the web UI like the ESP32. Wired Ethernet too, e.g. on Waveshare's ESP32-P4-WIFI6-POE-ETH; WiFi goes through the board's ESP32-C6, which needs the esp-hosted firmware the board ships with |
+| ESP32P4 before v2.0 | SomfyController.onboard.esp32p4es.bin.zip | As the line above, for chip revision v1.x (before v2.0), which most P4 boards sold so far have. A file for the wrong revision doesn't boot. No file runs on revision v2.x or v3.00 |
 
 Next connect your ESPSomfy RTS device to your computer with a USB data cable.  You must use a data cable and not a charge only cable.  You will not be able to tell these apart and if you are having issues communicating with the device, it is likely that you have a charge only cable.  Dig through that big box of cables that everyone has for another one and give it a try.
 
@@ -94,6 +96,8 @@ pio run -e esp32dev -t uploadfs   # the web UI, on LittleFS
 | ESP32-C3 | `esp32c3` |
 | ESP32-C5 | `esp32c5` |
 | ESP32-C6 | `esp32c6` |
+| ESP32-P4, revision v3.01 or later | `esp32p4` |
+| ESP32-P4, revision before v2.0 | `esp32p4es` |
 
 The web UI is built from `data-src` into `data` as part of the build. The repository's `AGENTS.md` describes the unit tests.
 
@@ -109,7 +113,7 @@ An update from a 3.x device's web UI to 4.0.0 fails: the 3.x web UI and the 4.0.
 Before you flash, update the Home Assistant integration to v3.0.1 or later; older versions don't work with 4.0.0. The [4.0.0 release notes](https://github.com/cjkas/ESPSomfy-RTS/releases/tag/v4.0.0) list the other changes.
 
 ## Later updates
-Once a device runs 4.0.0, ESP32, ESP32-S3 and ESP32-C3 devices update from the web UI: see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS). ESP32-C5 and ESP32-C6 devices have no room for a second firmware, so they are always updated over USB with the onboard file. It replaces the configuration too: take a backup first and restore it afterwards.
+Once a device runs 4.0.0, ESP32, ESP32-S3, ESP32-C3 and ESP32-P4 devices update from the web UI: see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS). ESP32-C5 and ESP32-C6 devices have no room for a second firmware, so they are always updated over USB with the onboard file. It replaces the configuration too: take a backup first and restore it afterwards.
 
 Don't reflash a device that is already set up with the onboard file unless you have to: it clears the configuration.
 
