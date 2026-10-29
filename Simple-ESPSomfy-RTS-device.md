@@ -68,7 +68,7 @@ If you bought one of the 10-pin transceivers, search the interweb for the wiring
 
 The hardest part of the inital connection is determining which pins are which on the transceiver.  Sadly, many of the available modules only label the pins with a number.  As it turns out the mapping goes like this if you bought one of these boards.
 
-***NOTE:*** The pinout for the ESP32 will be different if you chose an ethernet model.  The GPIO pins below will not be available on your board.  The ethernet PHY steals many if these.  However, you can simply read through the datasheet and choose from the list of available pins.  So you do not have to disconnect your radio to use the serial port though you should not choose GPIO0 or GPIO2 for any of the radio pins.  As an aside start with one of the input only GPIOs for the RX.  These are typically GPIO32+.
+***NOTE:*** The pinout for the ESP32 will be different if you chose an ethernet model.  The GPIO pins below will not be available on your board.  The ethernet PHY steals many if these.  However, you can simply read through the datasheet and choose from the list of available pins.  So you do not have to disconnect your radio to use the serial port though you should not choose GPIO0, GPIO2 or GPIO12 for any of the radio pins.  As an aside start with one of the input only GPIOs for the RX.  These are typically GPIO32+.
 
 # Suggested Pins 
 The pin settings below are only suggestions for specific models of the ESP32.  ESPSomfy RTS will also allow you to share the same pin for RX and TX.  Internally within the software, the transceiver will be switched to read or write to the assigned pin depending on whether it is assigned as RX or TX.  To share the RX/TX pin connect only GDO0 then assign both the RX and TX pins in the transceiver settings to this pin.  ESP Somfy RTS will manage the input and output state for this pin when receiving or transmitting.  This configuration will work for any of the boards below.
@@ -85,9 +85,16 @@ If you are going to connect ESPSomfy RTS with wifi.  These devices are plentiful
 | 5 | SCK | GPIO 18 |
 | 6 | MOSI | GPIO 23 |
 | 7 | MISO | GPIO 19 |
-| 8 | GDO2 - This is the RX pin | GPIO 12 |
+| 8 | GDO2 - This is the RX pin | GPIO 35 |
 
 <sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
+
+> [!WARNING]
+> **Don't wire GDO2 (RX) to GPIO 12.** Earlier versions of this guide and of the firmware used GPIO 12 for RX, and the picture below still shows it there. GPIO 12 is a strapping pin. The ESP32 reads it at reset, before the firmware runs, and if it's high the ESP32 powers the flash at 1.8 V instead of 3.3 V. The CC1101 can hold GDO2 high at power-up. When it does, the board bootloops after a power cut until you press EN, and the serial log shows `spi_flash: Detected size(2k) smaller than the size in the binary image header` ([#34](https://github.com/cjkas/ESPSomfy-RTS/issues/34)). A pull-down resistor doesn't help, because the CC1101 drives the pin.
+>
+> If your radio is on GPIO 12, move the GDO2 wire to GPIO 35 and set RX to GPIO 35 in the radio settings. From 4.0.2 the radio settings show a warning, and the log shows one each time the radio starts, while TX, RX or MISO is on a pin like this. GPIO 0 is the other such pin on the ESP32: held low at reset, the board starts the download mode.
+>
+> You can instead fix the flash voltage at 3.3 V with `espefuse.py --port COM3 set_flash_voltage 3.3V`, but that burns an efuse. **It is permanent**, and it bricks a module whose flash runs at 1.8 V. Only do it if you know your module has 3.3 V flash, as ESP-WROOM-32 modules do.
 
 This is how I mapped mine using the V-SPI interface of the ESP32 and two innocuous pins for RX/TX.  Initially I used the onboard LED pin for RX to see when data was being sent but I think that was causing interference.  If you just want this to work use the pin mapping above.  The other boards are much better labeled so match up the descriptions to the pin header and you will be golden.
 
