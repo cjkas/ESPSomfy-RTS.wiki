@@ -29,4 +29,4 @@ If the page looks wrong after an update, press `Refresh Cache` on the Firmware t
 If an update fails half way, the device keeps running its previous firmware.  If the web page doesn't load any more, upload the application file again, or flash the onboard file over USB and restore the backup.
 
 # The Github Update
-Versions 2.2.0 to 3.x could download an update from GitHub themselves, from the `Github Update` button.  4.0.0 removed it: the download needed more memory than the device could spare, and it didn't check where the firmware came from.  Download the files yourself instead, as above.  The firmware entity in Home Assistant shows the installed version, but can't install updates any more.
+Versions 2.2.0 to 3.x could download an update from GitHub themselves, from the `Github Update` button.  4.0.0 removed it: the download needed more memory than the device could spare, and it didn't check where the firmware came from.  Download the files yourself instead, as above.  The firmware entity in Home Assistant can't install updates any more; from version 3.0.4 of the integration it shows when a newer release is out.

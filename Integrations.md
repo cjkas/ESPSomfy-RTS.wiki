@@ -454,4 +454,4 @@ The [ESPSomfy RTS Home Assistant integration](https://github.com/cjkas/ESPSomfy-
 
 * Firmware 4.0.0 and later needs **version 3.0.0 or later** of the integration. It still works with older firmware.
 * Under Secured, Home Assistant asks for the PIN or the username and password when you add the device, and logs in again when needed.
-* The integration's update entity shows the installed firmware version. It can no longer install updates: see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS).
+* The integration's update entity can no longer install updates. From integration 3.0.4 it shows when a newer release is out on GitHub: see [Updating ESPSomfy RTS](Updating-ESPSomfy-RTS).
