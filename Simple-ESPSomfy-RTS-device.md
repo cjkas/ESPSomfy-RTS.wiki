@@ -20,8 +20,8 @@ So long as you get a board with a minimum of 4Mb of flash, you can upload the bi
 ### Wireless boards
 Most any wireless ESP32 will suffice to install ESPSomfy RTS if they meet the specs mentioned above.
 
-### Wired Etherned
-ESPSofmy RTS starting in version 1.3.x has support for wired ethernet ESP32 boards.  For my production device I chose wifi and an ESP32 Wroom but I have hooked up a WT32-ETH01 to try it out and it works fine.  Bear in mind that most of these boards have quirks to get them initially programmed.  Most of them do not have a serial USB port on them and they share pins that you will likely use for your transceiver. So when initially programming you may find yourself disconnecting the transceiver to get the serial port to work.  I have built in support for the most common boards but there are custom settings so you may add your own based upon the board specs.
+### Wired Ethernet
+ESPSomfy RTS starting in version 1.3.x has support for wired ethernet ESP32 boards.  For my production device I chose wifi and an ESP32 Wroom but I have hooked up a WT32-ETH01 to try it out and it works fine.  Bear in mind that most of these boards have quirks to get them initially programmed.  Most of them do not have a serial USB port on them and they share pins that you will likely use for your transceiver. So when initially programming you may find yourself disconnecting the transceiver to get the serial port to work.  I have built in support for the most common boards but there are custom settings so you may add your own based upon the board specs.
 
 Supported Ethernet Boards:
 * Wireless Tag WT32-ETH01
