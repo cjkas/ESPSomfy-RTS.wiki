@@ -212,6 +212,29 @@ This is a tiny little postage stamp sized board.  Visit the following [wiki](Min
 
 <sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
 
+# ESP32-C3
+These are the pins the firmware gives the radio on a C3 until you change them, the C3's default SPI pins. They work on the C3 SuperMini and most C3 DevKits.
+
+| Pin | Description | ESP Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - This is the TX Pin | GPIO 10 |
+| 4 | CSN | GPIO 07 |
+| 5 | SCK | GPIO 04 |
+| 6 | MOSI | GPIO 06 |
+| 7 | MISO | GPIO 05 |
+| 8 | GDO2 - This is the RX pin | GPIO 03 |
+
+<sup><sub>This pin reference is for the E07-M1101D. If you have another transceiver the pins should match the function in the second column.</sub></sup>
+
+Any other free pins work too, except these:
+* **GPIO 12-17** are wired to the flash. A radio on them hangs the C3.
+* **GPIO 2, 8 and 9** are strapping pins. Leave them off TX, RX and MISO: held low at reset, GPIO 9 starts the download mode and GPIO 8 stops flashing over USB.
+* **GPIO 18 and 19** are the USB port. A radio on them takes over the USB serial console.
+
+> [!NOTE]
+> A backup made on an ESP32 has the radio on the ESP32's pins (SCK 18, MISO 19, MOSI 23, TX 13, RX 12), which the C3 can't use: it has no GPIO 23 and 12-17 hold its flash. Up to 4.0.3, restoring such a backup put the radio on them, and saving the radio settings afterwards reset the C3 ([#140](https://github.com/cjkas/ESPSomfy-RTS/issues/140)). Later releases keep the C3's own radio pins when you restore such a backup, and a C3 that already has the ESP32's pins moves the radio to the pins above when it starts.
 
 # 3D Printed Cases
 Some enterprising folks have created really cool cases for your project.  Here are a couple from @011V32.
