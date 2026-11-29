@@ -231,7 +231,9 @@ These are the pins the firmware gives the radio on a C3 until you change them, t
 Any other free pins work too, except these:
 * **GPIO 12-17** are wired to the flash. A radio on them hangs the C3.
 * **GPIO 2, 8 and 9** are strapping pins. Leave them off TX, RX and MISO: held low at reset, GPIO 9 starts the download mode and GPIO 8 stops flashing over USB.
-* **GPIO 18 and 19** are the USB port. A radio on them takes over the USB serial console.
+* **GPIO 18 and 19** are the USB port. A radio on them takes over the USB serial console. The radio settings only offer them for TX.
+* **GPIO 11** powers the flash on many modules. The radio settings don't offer it.
+* **GPIO 20 and 21** are the serial port (UART0). The radio settings only offer 20 for TX, and 21 for MISO and RX.
 
 > [!NOTE]
 > A backup made on an ESP32 has the radio on the ESP32's pins (SCK 18, MISO 19, MOSI 23, TX 13, RX 12), which the C3 can't use: it has no GPIO 23 and 12-17 hold its flash. Up to 4.0.3, restoring such a backup put the radio on them, and saving the radio settings afterwards reset the C3 ([#140](https://github.com/cjkas/ESPSomfy-RTS/issues/140)). Later releases keep the C3's own radio pins when you restore such a backup, and a C3 that already has the ESP32's pins moves the radio to the pins above when it starts.
